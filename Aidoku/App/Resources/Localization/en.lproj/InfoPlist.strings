@@ -8,3 +8,4 @@
 
 "NSCameraUsageDescription" = "Liseron uses the camera to scan book barcodes.";
 "CFBundleDisplayName" = "Liseron";
+"NSFaceIDUsageDescription" = "Liseron uses Face ID to protect your library.";

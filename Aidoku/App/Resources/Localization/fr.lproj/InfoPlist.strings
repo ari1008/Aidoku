@@ -1,1 +1,2 @@
-"NSCameraUsageDescription" = "Aidoku utilise la caméra pour scanner les codes-barres de vos livres.";
+"NSCameraUsageDescription" = "Liseron utilise la caméra pour scanner les codes-barres de vos livres.";
+"NSFaceIDUsageDescription" = "Liseron utilise Face ID pour protéger l’accès à ta bibliothèque.";
