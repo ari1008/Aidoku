@@ -63,7 +63,14 @@ private extension HiddenLibrary {
         NotificationCenter.default.post(name: .updateHistory, object: nil)
         Task {
             let center = UNUserNotificationCenter.current()
-            let ids = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix("newChapters.") }
+            let ids = await center.deliveredNotifications().compactMap { notification -> String? in
+                let request = notification.request
+                let info = request.content.userInfo
+                guard let source = info[NotificationManager.sourceIdInfoKey] as? String,
+                      let manga = info[NotificationManager.mangaIdInfoKey] as? String,
+                      contains(.init(sourceKey: source, mangaKey: manga)) else { return nil }
+                return request.identifier
+            }
             center.removeDeliveredNotifications(withIdentifiers: ids)
             await YearInReviewManager.shared.clear()
         }

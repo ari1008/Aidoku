@@ -39,13 +39,23 @@ extension DownloadsView.ViewModel {
             .map { (source: getSourceDisplayName($0.key), manga: $0.value) }
     }
 
+    private func visibleDownloads() async -> [DownloadedMangaInfo] {
+        let items = await DownloadManager.shared.getAllDownloadedManga()
+        let rules = HiddenLibrary.load()
+        return items.filter { !rules.contains(.init(sourceKey: $0.sourceId, mangaKey: $0.mangaId)) }
+    }
+
+    private func size(of items: [DownloadedMangaInfo]) -> String {
+        ByteCountFormatter.string(fromByteCount: items.reduce(0) { $0 + $1.totalSize }, countStyle: .file)
+    }
+
     func loadDownloadedManga() async {
         withAnimation(.easeInOut(duration: 0.2)) {
             isLoading = true
         }
 
-        let manga = await DownloadManager.shared.getAllDownloadedManga()
-        let formattedSize = await DownloadManager.shared.getFormattedTotalDownloadedSize()
+        let manga = await visibleDownloads()
+        let formattedSize = size(of: manga)
         let shouldMigrate = await DownloadManager.shared.checkForOldMetadata()
 
         withAnimation(.easeInOut(duration: 0.3)) {
@@ -68,8 +78,8 @@ extension DownloadsView.ViewModel {
         lastUpdateId = updateId
 
         // Fetch new data in background
-        let newManga = await DownloadManager.shared.getAllDownloadedManga()
-        let newFormattedSize = await DownloadManager.shared.getFormattedTotalDownloadedSize()
+        let newManga = await visibleDownloads()
+        let newFormattedSize = size(of: newManga)
 
         await MainActor.run {
             // Check if this update is still relevant (not superseded by another)
