@@ -494,6 +494,11 @@ extension AppDelegate {
 
     func handleUrl(url: URL) {
         if url.scheme == "liseron" { // liseron://
+            if url.host == "shortcut" {
+                guard let tabs = UIApplication.shared.firstKeyWindow?.rootViewController as? TabBarController else { return }
+                tabs.openShortcut(url.path)
+                return
+            }
             if url.host == "addSourceList" { // addSourceList?url=
                 let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
                 if
