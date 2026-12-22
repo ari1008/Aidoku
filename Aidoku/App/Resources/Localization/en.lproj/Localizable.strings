@@ -1011,3 +1011,5 @@
 "EPUB_UNMARK" = "Remove this highlight?";
 "EPUB_DARK" = "Dark theme";
 "EPUB_SERIF" = "Serif font";
+
+"OPDS_BACK" = "Previous catalog";

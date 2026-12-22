@@ -878,3 +878,5 @@
 "EPUB_UNMARK" = "Supprimer ce surlignage ?";
 "EPUB_DARK" = "Thème sombre";
 "EPUB_SERIF" = "Police à empattements";
+
+"OPDS_BACK" = "Catalogue précédent";

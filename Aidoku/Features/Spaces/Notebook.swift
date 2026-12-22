@@ -90,6 +90,7 @@ struct Bookshelf: View {
 
     var body: some View {
         List {
+            NavigationLink("OPDS") { OpdsView { book in store([book] + books) } }
             Button("EPUB_IMPORT") { importing = true }
                 .fileImporter(isPresented: $importing, allowedContentTypes: [.epub]) { result in
                     do {
