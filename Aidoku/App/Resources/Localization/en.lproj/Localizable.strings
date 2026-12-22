@@ -1013,3 +1013,14 @@
 "EPUB_SERIF" = "Serif font";
 
 "OPDS_BACK" = "Previous catalog";
+
+"SPACE_PRESS" = "Press";
+"PRESS_FEEDS" = "Feeds";
+"PRESS_ADD" = "Add a feed";
+"PRESS_FOLLOWED" = "Saved searches";
+"PRESS_KEYWORDS" = "Keywords";
+"PRESS_UNREAD_ONLY" = "Unread only";
+"PRESS_EMPTY" = "No articles";
+"PRESS_FULL" = "Load the page text";
+"PRESS_REFRESH_ERROR" = "Feed unavailable";
+"PRESS_ORIGINAL" = "Open the original";
