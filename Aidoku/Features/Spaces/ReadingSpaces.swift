@@ -77,7 +77,7 @@ private struct ReadingJournal: View {
     @State private var date = Date()
     @State private var paper = true
     @State private var year = Calendar.current.component(.year, from: Date())
-    @State private var token = ""
+    @State private var token = MetronToken.load() ?? ""
     @State private var issue = ""
     @State private var rating = 5
     @State private var chapters: [SeriesType: Int] = [:]
