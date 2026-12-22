@@ -99,6 +99,16 @@
 "HIGHEST_FIRST" = "Highest First";
 "LOWEST_FIRST" = "Lowest First";
 "COVER" = "Cover";
+"TYPE_MANGA" = "Manga";
+"TYPE_WEBTOON" = "Webtoon";
+"TYPE_COMIC" = "Comics";
+"TYPE_BANDEDESSINEE" = "Franco-Belgian comics";
+"TYPE_UNDEFINED" = "Unspecified";
+"DEFAULT_SOURCE_TYPE" = "Source default";
+"SERIES_TYPE" = "Series type";
+"FILTER_SERIES_TYPE" = "Filter by type";
+"ALL_TYPES" = "All types";
+"TYPE_AUTO" = "Automatic";
 "LAYOUT_GRID" = "Grid";
 "LAYOUT_LIST" = "List";
 "REMOVING_(ONE)_ITEM_FROM_LIBRARY" = "Removing Item from Library";

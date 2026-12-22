@@ -263,12 +263,17 @@ extension LibraryViewModel {
 
             var ids = Set<MangaIdentifier>()
 
+            let types = SeriesTypes.load()
             main: for libraryObject in libraryObjects {
                 guard
                     let mangaObject = libraryObject.manga,
                     // ensure the manga hasn't already been accounted for
                     ids.insert(mangaObject.identifier).inserted
                 else {
+                    continue
+                }
+
+                if let filter = types.filter, types.resolve(mangaObject.identifier, viewer: mangaObject.viewer) != filter {
                     continue
                 }
 
