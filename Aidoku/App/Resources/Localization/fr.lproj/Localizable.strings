@@ -784,6 +784,20 @@
 "REMOVE_WORD" = "Retirer le mot";
 
 // Barcode scanner
+"PAPER_LIBRARY" = "Collection papier";
+"PAPER_OWN" = "Je possède ce tome";
+"PAPER_DUPLICATE" = "Tu l’as déjà";
+"PAPER_GAPS" = "Tomes manquants";
+"PAPER_IMPORT" = "Importer le JSON";
+"PAPER_EXPORT" = "Exporter le JSON";
+"PAPER_ERROR" = "Vérifie les informations du tome ou le fichier sélectionné.";
+"PAPER_SERIES" = "Série";
+"PAPER_NUMBER" = "Numéro de tome";
+"PAPER_LINK" = "Série numérique";
+"PAPER_NO_LINK" = "Aucun lien";
+"PAPER_LOAN" = "Prêté";
+"PAPER_WHO" = "Emprunteur";
+"PAPER_SINCE" = "Depuis";
 "SCAN_BARCODE" = "Scanner un code-barres";
 "SCAN_BARCODE_TEXT" = "Vise le code-barres au dos du livre";
 "CAMERA_UNAVAILABLE_TEXT" = "La caméra est indisponible. Vérifie qu’Aidoku y a accès dans Réglages.";
