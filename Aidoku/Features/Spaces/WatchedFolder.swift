@@ -160,5 +160,23 @@ extension LocalFileManager {
             volume: name.volume, chapter: name.chapter
         )
         if name.dated { try SeriesTypes.markPress(MangaIdentifier(sourceKey: LocalSourceRunner.sourceKey, mangaKey: id)) }
+        await shelve(id)
+    }
+
+    /// Shows an imported series in the library. Only the local source can open it, so that comes first.
+    func shelve(_ id: String) async {
+        if await SourceManager.shared.source(for: LocalSourceRunner.sourceKey) == nil {
+            await SourceManager.shared.createCustomSource(.local)
+        }
+        let known = await CoreDataManager.shared.container.performBackgroundTask { context in
+            CoreDataManager.shared.hasLibraryManga(mangaId: .init(sourceKey: LocalSourceRunner.sourceKey, mangaKey: id), context: context)
+        }
+        if known {
+            NotificationCenter.default.post(name: .updateLibrary, object: nil)
+        } else if let series = await LocalFileDataManager.shared.fetchLocalSeries(id: id) {
+            await MangaManager.shared.addToLibrary(
+                manga: series, chapters: LocalFileDataManager.shared.fetchChapters(mangaId: id)
+            )
+        }
     }
 }

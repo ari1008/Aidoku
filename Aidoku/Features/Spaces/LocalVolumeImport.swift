@@ -55,6 +55,7 @@ actor VolumeConverter {
             try await LocalFileManager.shared.file(archive, as: name)
         } else {
             try await LocalFileManager.shared.uploadFile(from: archive, mangaName: title, chapterName: title)
+            await LocalFileManager.shared.shelve(title.normalized)
         }
     }
 
