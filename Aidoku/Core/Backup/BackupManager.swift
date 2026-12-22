@@ -23,6 +23,7 @@ actor BackupManager {
 
     private static let excludedSettings: Set<String> = [
         AppSettings.browse.sourceLists.key, // stored separately
+        HiddenLibrary.key,
         AppSettings.general.icloudSync.key
     ]
     static let excludedSettingsPrefixes = [
@@ -189,6 +190,7 @@ actor BackupManager {
                 sources: sources,
                 sourceLists: sourceLists,
                 settings: settings,
+                hiddenLibrary: options.libraryEntries ? HiddenLibrary.load() : nil,
                 date: Date.now,
                 name: name.isEmpty ? nil : name,
                 automatic: options.automatic,
@@ -285,8 +287,18 @@ extension BackupManager {
 
     func restore(from url: URL) async -> Bool {
         guard let backup = Backup.load(from: url) else { return false }
-        await doRestore(from: backup)
-        return true
+        if let saved = backup.hiddenLibrary {
+            var rules = HiddenLibrary.load()
+            rules.sources.formUnion(saved.sources)
+            rules.series.formUnion(saved.series)
+            do {
+                try rules.save()
+            } catch {
+                return false
+            }
+            await YearInReviewManager.shared.clear()
+        }
+        return await doRestore(from: backup)
     }
 
     @discardableResult

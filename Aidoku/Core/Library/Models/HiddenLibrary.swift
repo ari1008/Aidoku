@@ -1,6 +1,6 @@
 import Foundation
 
-struct HiddenLibrary: Codable, Equatable, Sendable {
+struct HiddenLibrary: Codable, Hashable, Sendable {
     var sources: Set<String> = []
     var series: Set<MangaIdentifier> = []
 
@@ -8,7 +8,7 @@ struct HiddenLibrary: Codable, Equatable, Sendable {
         sources.contains(id.sourceKey) || series.contains(id)
     }
 
-    private static let key = "Library.hidden.v1"
+    static let key = "Library.hidden.v1"
 
     static func load(from defaults: UserDefaults = .standard) -> Self {
         guard let data = defaults.data(forKey: key) else { return Self() }
