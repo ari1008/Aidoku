@@ -511,7 +511,7 @@ extension DownloadTask {
                 try FileManager.default.moveItem(at: tmpDirectory, to: directory)
 
                 if AppSettings.downloads.compress.get() {
-                    try FileManager.default.zipItem(at: directory, to: directory.appendingPathExtension("cbz"), shouldKeepParent: false)
+                    try FileManager.default.archiveContents(of: directory, to: directory.appendingPathExtension("cbz"))
                     directory.removeItem()
                 }
 

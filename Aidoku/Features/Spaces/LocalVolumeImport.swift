@@ -50,7 +50,7 @@ actor VolumeConverter {
         }
         let title = file.deletingPathExtension().lastPathComponent
         let archive = root.appendingPathComponent(UUID().uuidString + ".cbz")
-        try manager.zipItem(at: pages, to: archive, shouldKeepParent: false)
+        try manager.archiveContents(of: pages, to: archive)
         try await LocalFileManager.shared.uploadFile(from: archive, mangaName: title, chapterName: title)
     }
 

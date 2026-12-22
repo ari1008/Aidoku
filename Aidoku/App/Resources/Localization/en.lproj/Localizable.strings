@@ -1004,3 +1004,10 @@
 "CLIP_QUOTE" = "Excerpt";
 "CLIP_NOTE" = "Notes";
 "CLIP_EXPORT" = "Export Markdown";
+
+"EPUB_IMPORT" = "Import EPUB";
+"EPUB_OPEN" = "Read book";
+"EPUB_ERROR" = "EPUB unavailable, invalid or protected.";
+"EPUB_UNMARK" = "Remove this highlight?";
+"EPUB_DARK" = "Dark theme";
+"EPUB_SERIF" = "Serif font";

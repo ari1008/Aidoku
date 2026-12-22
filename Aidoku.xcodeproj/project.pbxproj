@@ -19,6 +19,9 @@
 		FB662EDE2DA816CF00007514 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = FB662EDD2DA816CF00007514 /* MarkdownUI */; };
 		FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = FB7B7ED7278CE949001E6EAF /* ZIPFoundation */; };
 		AB7B7ED8278CE949001E6EAF /* libarchive in Frameworks */ = {isa = PBXBuildFile; productRef = AB7B7ED7278CE949001E6EAF /* libarchive */; };
+		B07B7ED8278CE949001E6EAF /* ReadiumShared in Frameworks */ = {isa = PBXBuildFile; productRef = B07B7ED7278CE949001E6EAF /* ReadiumShared */; };
+		B17B7ED8278CE949001E6EAF /* ReadiumStreamer in Frameworks */ = {isa = PBXBuildFile; productRef = B17B7ED7278CE949001E6EAF /* ReadiumStreamer */; };
+		B27B7ED8278CE949001E6EAF /* ReadiumNavigator in Frameworks */ = {isa = PBXBuildFile; productRef = B27B7ED7278CE949001E6EAF /* ReadiumNavigator */; };
 		FBAED40C2E3A762800B81E74 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = FBAED40B2E3A762800B81E74 /* SwiftUIIntrospect */; };
 		FBBCB31D2E08D6B000ED5CAB /* Gifu in Frameworks */ = {isa = PBXBuildFile; productRef = FBBCB31C2E08D6B000ED5CAB /* Gifu */; };
 		FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */ = {isa = PBXBuildFile; productRef = FBE53F0B29CC015E00899601 /* AsyncDisplayKit */; };
@@ -129,6 +132,9 @@
 				FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */,
 				FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */,
 				AB7B7ED8278CE949001E6EAF /* libarchive in Frameworks */,
+				B07B7ED8278CE949001E6EAF /* ReadiumShared in Frameworks */,
+				B17B7ED8278CE949001E6EAF /* ReadiumStreamer in Frameworks */,
+				B27B7ED8278CE949001E6EAF /* ReadiumNavigator in Frameworks */,
 				FB2C83992E43F074003CA85F /* SwiftSoup in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -245,6 +251,9 @@
 			packageProductDependencies = (
 				FB7B7ED7278CE949001E6EAF /* ZIPFoundation */,
 				AB7B7ED7278CE949001E6EAF /* libarchive */,
+				B07B7ED7278CE949001E6EAF /* ReadiumShared */,
+				B17B7ED7278CE949001E6EAF /* ReadiumStreamer */,
+				B27B7ED7278CE949001E6EAF /* ReadiumNavigator */,
 				FB17114A296770CC00AD523D /* NukeUI */,
 				FBE53F0B29CC015E00899601 /* AsyncDisplayKit */,
 				FB3737D02D17458400AB1551 /* AidokuRunner */,
@@ -350,8 +359,9 @@
 			);
 			mainGroup = FB1B4825277CE18D0056D02C;
 			packageReferences = (
-				FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				FB7B7ED6278CE949001E6EAF /* XCLocalSwiftPackageReference "AidokuZIP" */,
 				AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */,
+				BC7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "swift-toolkit" */,
 				FB171149296770CC00AD523D /* XCRemoteSwiftPackageReference "Nuke" */,
 				FBE53F0A29CC015E00899601 /* XCRemoteSwiftPackageReference "Texture" */,
 				FB662EDC2DA816CF00007514 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
@@ -594,6 +604,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -Wno-register";
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
@@ -654,6 +665,7 @@
 				MTL_FAST_MATH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -Wno-register";
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES = YES;
@@ -848,6 +860,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		FB7B7ED6278CE949001E6EAF /* XCLocalSwiftPackageReference "AidokuZIP" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/AidokuZIP;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		EE7A41EF2F5D20000044AF4C /* XCRemoteSwiftPackageReference "hoshidicts" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -881,20 +900,21 @@
 				minimumVersion = 2.4.1;
 			};
 		};
-		FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.9.9;
-			};
-		};
+
 		AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/matteo-pacini/libarchive-for-swift.git";
 			requirement = {
 				kind = exactVersion;
 				version = 1.0.0;
+			};
+		};
+		BC7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "swift-toolkit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/readium/swift-toolkit.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.11.1;
 			};
 		};
 		FBAED40A2E3A762800B81E74 /* XCRemoteSwiftPackageReference "swiftui-introspect" */ = {
@@ -958,13 +978,28 @@
 		};
 		FB7B7ED7278CE949001E6EAF /* ZIPFoundation */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			package = FB7B7ED6278CE949001E6EAF /* XCLocalSwiftPackageReference "AidokuZIP" */;
 			productName = ZIPFoundation;
 		};
 		AB7B7ED7278CE949001E6EAF /* libarchive */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */;
 			productName = libarchive;
+		};
+		B07B7ED7278CE949001E6EAF /* ReadiumShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "swift-toolkit" */;
+			productName = ReadiumShared;
+		};
+		B17B7ED7278CE949001E6EAF /* ReadiumStreamer */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "swift-toolkit" */;
+			productName = ReadiumStreamer;
+		};
+		B27B7ED7278CE949001E6EAF /* ReadiumNavigator */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "swift-toolkit" */;
+			productName = ReadiumNavigator;
 		};
 		FBAED40B2E3A762800B81E74 /* SwiftUIIntrospect */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -871,3 +871,10 @@
 "CLIP_QUOTE" = "Extrait";
 "CLIP_NOTE" = "Notes";
 "CLIP_EXPORT" = "Exporter en Markdown";
+
+"EPUB_IMPORT" = "Importer un EPUB";
+"EPUB_OPEN" = "Lire le livre";
+"EPUB_ERROR" = "EPUB inaccessible, invalide ou protégé.";
+"EPUB_UNMARK" = "Supprimer ce surlignage ?";
+"EPUB_DARK" = "Thème sombre";
+"EPUB_SERIF" = "Police à empattements";

@@ -164,7 +164,7 @@ actor DownloadManager {
         // otherwise we can compress it ourselves
         let tmpFile = FileManager.default.temporaryDirectory.appendingPathComponent(chapterFile.lastPathComponent)
         do {
-            try FileManager.default.zipItem(at: chapterDirectory, to: tmpFile, shouldKeepParent: false)
+            try FileManager.default.archiveContents(of: chapterDirectory, to: tmpFile)
             return tmpFile
         } catch {
             return nil

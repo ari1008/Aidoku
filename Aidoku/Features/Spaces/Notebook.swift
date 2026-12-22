@@ -81,6 +81,7 @@ struct Bookshelf: View {
     @AppStorage("Library.books.v3") private var data = Data()
     @State private var title = ""
     @State private var author = ""
+    @State private var importing = false
     @State private var error = false
 
     private var books: [ShelfEntry] {
@@ -89,6 +90,14 @@ struct Bookshelf: View {
 
     var body: some View {
         List {
+            Button("EPUB_IMPORT") { importing = true }
+                .fileImporter(isPresented: $importing, allowedContentTypes: [.epub]) { result in
+                    do {
+                        store([try EpubFiles.add(result.get())] + books)
+                    } catch {
+                        self.error = true
+                    }
+                }
             Section("BOOK_ADD") {
                 TextField("BOOK_TITLE", text: $title)
                 TextField("SPACE_AUTHOR", text: $author)
@@ -111,6 +120,7 @@ struct Bookshelf: View {
                     }
                 }
             }.onDelete { offsets in
+                offsets.map { books[$0] }.forEach(EpubFiles.remove)
                 var rows = books
                 rows.remove(atOffsets: offsets)
                 store(rows)
@@ -129,9 +139,14 @@ struct Bookshelf: View {
 private struct BookProgress: View {
     @State var item: ShelfEntry
     let save: (ShelfEntry) -> Void
+    @State private var reading = false
 
     var body: some View {
         Form {
+            if item.file != nil {
+                Button("EPUB_OPEN") { reading = true }
+                    .fullScreenCover(isPresented: $reading) { EpubReader(book: item) }
+            }
             TextField("BOOK_TITLE", text: $item.title)
             TextField("SPACE_AUTHOR", text: $item.author)
             Section("BOOK_CURRENT") {
