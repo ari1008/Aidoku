@@ -902,7 +902,7 @@
 "FOLDER_FAILED" = "Non importés";
 
 "PANEL_VIEW" = "Case par case";
-"PANEL_VIEW_TEXT" = "En mode page, un appui zoome sur chaque case avant de tourner la page.";
+"PANEL_VIEW_TEXT" = "Dans les modes paginés, toucher le bord droit ou gauche zoome sur chaque case avant de tourner la page.";
 
 "LOG_CHAPTERS %lld" = "+ %lld dans l’app";
 

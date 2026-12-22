@@ -334,6 +334,9 @@ class ReaderViewController: BaseObservingViewController {
         addObserver(forName: .readerTapZones) { [weak self] _ in
             self?.updateTapZone()
         }
+        addObserver(forName: "Reader.panelView") { [weak self] _ in
+            self?.updateTapZone()
+        }
         let reloadBlock: (Notification) -> Void = { [weak self] _ in
             guard let self else { return }
             self.reader?.setChapter(self.chapter, startPage: self.currentPage)
@@ -1356,7 +1359,8 @@ extension ReaderViewController {
             case "l-shaped": .lShaped
             case "kindle": .kindle
             case "edge": .edge
-            default: nil
+            // panels are changed by tapping, even without tap zones for pages
+            default: reader is ReaderPagedViewController && UserDefaults.standard.bool(forKey: "Reader.panelView") ? .leftRight : nil
         }
         self.tapZone = tapZone
     }

@@ -51,4 +51,27 @@ struct PanelDetectorTests {
         #expect(centers(page([CGRect(x: 20, y: 20, width: 360, height: 560)])).isEmpty)
         #expect(centers(page([CGRect(x: 0, y: 0, width: 400, height: 600)])).isEmpty)
     }
+
+    @Test func tiltedScan() {
+        let straight = page(strip)
+        var tilted = [UInt8](repeating: 255, count: width * height)
+        let angle = 1.2 * Double.pi / 180
+        for y in 0..<height {
+            for x in 0..<width {
+                let (dx, dy) = (Double(x) - 200, Double(y) - 300)
+                let (fromX, fromY) = (Int(200 + dx * cos(angle) + dy * sin(angle)), Int(300 - dx * sin(angle) + dy * cos(angle)))
+                guard (0..<width).contains(fromX), (0..<height).contains(fromY) else { continue }
+                tilted[y * width + x] = straight[fromY * width + fromX]
+            }
+        }
+        let found = centers(tilted)
+        #expect(found.count == 3)
+        // turned around the middle of the page, the first panel moves to the right
+        #expect(found.first.map { abs($0[0] - 203) <= 2 && abs($0[1] - 150) <= 2 } == true)
+    }
+
+    @Test func fullPageArtWithAPaleSky() {
+        let art = [CGRect(x: 170, y: 280, width: 60, height: 90), CGRect(x: 0, y: 420, width: 400, height: 180)]
+        #expect(centers(page(art)).isEmpty)
+    }
 }

@@ -1035,7 +1035,7 @@
 "FOLDER_FAILED" = "Not imported";
 
 "PANEL_VIEW" = "Panel by Panel";
-"PANEL_VIEW_TEXT" = "In paged modes, tapping zooms on each panel before turning the page.";
+"PANEL_VIEW_TEXT" = "In paged modes, tapping the right or left side zooms on each panel before turning the page.";
 
 "LOG_CHAPTERS %lld" = "+ %lld in the app";
 
