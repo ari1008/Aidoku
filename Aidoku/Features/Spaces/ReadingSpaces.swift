@@ -27,6 +27,7 @@ struct ReadingSpaces: View {
             List {
                 NavigationLink(destination: Bookshelf()) { Label("SPACE_BOOKS", systemImage: "book") }
                 NavigationLink(destination: PressView()) { Label("SPACE_PRESS", systemImage: "newspaper") }
+                NavigationLink(destination: WatchedFolderView()) { Label("FOLDER_TITLE", systemImage: "folder.badge.plus") }
                 Section("SPACE_BUBBLES") {
                     LocalVolumeImport()
                     NavigationLink(destination: TravelView(read: read, migrate: migrate)) {

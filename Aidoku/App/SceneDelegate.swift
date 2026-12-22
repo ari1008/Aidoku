@@ -71,6 +71,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         Task {
             await YearInReviewManager.shared.generateIfAvailable()
         }
+        Task(priority: .utility) {
+            do {
+                _ = try await WatchedFolder.shared.scan()
+            } catch {
+                LogManager.logger.error("Failed to scan the watched folder: \(error)")
+            }
+        }
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

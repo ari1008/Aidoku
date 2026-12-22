@@ -78,7 +78,8 @@ struct Notebook: View {
 }
 
 struct Bookshelf: View {
-    @AppStorage("Library.books.v3") private var data = Data()
+    private static let key = "Library.books.v3"
+    @AppStorage(Self.key) private var data = Data()
     @State private var title = ""
     @State private var author = ""
     @State private var importing = false
@@ -129,6 +130,13 @@ struct Bookshelf: View {
         }
         .navigationTitle("SPACE_BOOKS")
         .alert("SPACE_FAILED", isPresented: $error) { Button("OK") {} }
+    }
+
+    /// Adds a book from outside the view, such as an import running in the background.
+    static func insert(_ book: ShelfEntry) throws {
+        let defaults = UserDefaults.standard
+        let books = try defaults.data(forKey: key).map { try JSONDecoder().decode([ShelfEntry].self, from: $0) } ?? []
+        defaults.set(try JSONEncoder().encode([book] + books), forKey: key)
     }
 
     private func store(_ rows: [ShelfEntry]) {
