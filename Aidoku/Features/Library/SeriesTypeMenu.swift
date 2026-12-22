@@ -31,6 +31,9 @@ extension LibraryViewController {
                 do {
                     try updated.save()
                     NotificationCenter.default.post(name: .updateLibrary, object: nil)
+                    if let id, option != nil {
+                        Task { await TrackerManager.shared.bindEnhancedTrackers(afterTypeChange: id, source: source) }
+                    }
                 } catch {
                     LogManager.logger.error("Could not save reading type")
                 }

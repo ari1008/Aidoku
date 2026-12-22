@@ -908,3 +908,7 @@
 
 "METRON_LOGIN_TEXT" = "Collez le jeton d’API créé sur la page de votre compte metron.cloud. Il reste dans le trousseau de cet appareil.";
 "METRON_LOGIN_FAILED" = "Metron a refusé ce jeton ou n’a pas répondu.";
+
+"LOCAL_TRACKING" = "Suivi sur l’appareil";
+"LOCAL_TRACKING_EMPTY" = "Les séries de type Comics ou BD sont suivies ici dès qu’elles sont dans la bibliothèque.";
+"LOCAL_VOLUME %lld" = "Tome %lld";
