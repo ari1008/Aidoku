@@ -24,6 +24,7 @@ struct ReadingSpaces: View {
         NavigationView {
             List {
                 Section("SPACE_BUBBLES") {
+                    NavigationLink(destination: CatalogueView(search: search)) { Label("SPACE_DISCOVER", systemImage: "barcode") }
                     NavigationLink(destination: ReadingJournal()) { Label("SPACE_LOG", systemImage: "book.closed") }
                     NavigationLink(destination: PublicationReminder()) { Label("SPACE_DATE", systemImage: "bell") }
                 }

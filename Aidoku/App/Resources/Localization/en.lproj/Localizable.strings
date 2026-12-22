@@ -974,3 +974,9 @@
 "METRON_SEND" = "Send reading to Metron";
 "SPACE_LIMIT" = "Rate limit reached. Try later.";
 "SPACE_FAILED" = "Operation failed";
+
+"SPACE_AUTHOR" = "Author or artist";
+"SPACE_PUBLISHER" = "Publisher";
+"SPACE_ALL_SOURCES" = "Search installed sources";
+"SPACE_STACK" = "Book stack · ISBN and UPC";
+"SPACE_DISCOVER" = "Catalog and batch scan";

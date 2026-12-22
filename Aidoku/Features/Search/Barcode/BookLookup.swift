@@ -187,12 +187,14 @@ final class UnimarcTitleParser: NSObject, XMLParserDelegate {
     private var numberedSeriesTitle: String? // 225$a, only when it has a volume number
     private var mainTitle: String? // 200$a
 
+    var resolvedTitle: String? { setTitle ?? numberedSeriesTitle ?? mainTitle }
+
     func seriesTitle(from data: Data) -> String? {
         let parser = XMLParser(data: data)
         parser.shouldProcessNamespaces = true
         parser.delegate = self
         guard parser.parse() else { return nil }
-        return setTitle ?? numberedSeriesTitle ?? mainTitle
+        return resolvedTitle
     }
 
     func parser(
