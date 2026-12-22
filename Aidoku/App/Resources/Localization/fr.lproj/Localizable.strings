@@ -638,6 +638,10 @@
 "ZONE_L_SHAPED" = "Forme en L";
 "INVERT_TAP_ZONES" = "Inverser les zones d'interaction";
 "LIBRARY_ENTRIES" = "Contenu de la bibliothèque";
+"BACKUP_FOLDER_PICK" = "Choisir un dossier dans Fichiers";
+"BACKUP_FOLDER_STOP" = "Arrêter les copies";
+"BACKUP_FOLDER_FAILED" = "Accès impossible. Choisis à nouveau le dossier.";
+"BACKUP_FOLDER_INFO" = "Choisis le même dossier iCloud Drive sur les deux appareils. Chaque nouvelle sauvegarde y sera copiée, y compris les titres masqués et les données sensibles sélectionnées. Les fichiers téléchargés sont exclus. Importe le fichier .aib sur l’autre appareil pour le restaurer. Les copies restent dans le dossier jusqu’à suppression manuelle.";
 "AUTOMATIC_BACKUPS" = "Sauvegardes automatiques";
 "BACKUP_INTERVAL" = "Fréquence des sauvegardes";
 "AUTO" = "Auto";

@@ -692,6 +692,10 @@
 "NAME" = "Name";
 "DATE" = "Date";
 "BACKUP_INFO_TITLE" = "Backup Info";
+"BACKUP_FOLDER_PICK" = "Choose a folder in Files";
+"BACKUP_FOLDER_STOP" = "Stop copying";
+"BACKUP_FOLDER_FAILED" = "Access failed. Select the folder again.";
+"BACKUP_FOLDER_INFO" = "Choose the same iCloud Drive folder on both devices. Each new backup is copied there, including hidden titles and any selected sensitive settings. Downloads are excluded. Import the .aib file on the other device to restore it. Copies remain until manually deleted.";
 "AUTOMATIC_BACKUPS" = "Automatic Backups";
 "BACKUP_INTERVAL" = "Backup Interval";
 "AUTO" = "Auto";

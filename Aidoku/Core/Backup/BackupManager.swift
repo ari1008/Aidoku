@@ -60,6 +60,7 @@ actor BackupManager {
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         try encoder.encode(backup).write(to: destination, options: .atomic)
+        if url == nil { BackupFolder.mirror(destination) }
         NotificationCenter.default.post(name: .updateBackupList, object: nil)
     }
 
