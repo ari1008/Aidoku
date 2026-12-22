@@ -409,6 +409,11 @@ extension Settings {
                 value: .toggle(.init())
             ),
             .init(
+                key: "Reader.panelView",
+                title: NSLocalizedString("PANEL_VIEW"),
+                value: .toggle(.init(subtitle: NSLocalizedString("PANEL_VIEW_TEXT")))
+            ),
+            .init(
                 key: "Reader.cropBorders",
                 title: NSLocalizedString("CROP_BORDERS"),
                 value: .toggle(.init())

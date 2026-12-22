@@ -6,6 +6,7 @@
 //
 
 import AidokuRunner
+import AVFoundation
 import UIKit
 
 class ReaderPageViewController: BaseObservingViewController {
@@ -57,6 +58,8 @@ class ReaderPageViewController: BaseObservingViewController {
     private var sourceId: String?
     private var imageAspectRatio: CGFloat? // Aspect ratio of the image, > 1 means wide image
     private var pageBackground: PageBackground?
+    private var panels: [CGRect]?
+    private var panelIndex: Int?
 
     // disable auto page background in double page controller
     var isInDoublePageController = false {
@@ -253,8 +256,41 @@ class ReaderPageViewController: BaseObservingViewController {
         }
     }
 
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if panelIndex != nil {
+            panelIndex = nil
+            zoomView?.setZoomScale(1, animated: false)
+        }
+    }
+
+    /// Zooms on the next or previous panel. Returns false when the page itself should turn.
+    func stepPanel(forward: Bool, rightToLeft: Bool) -> Bool {
+        guard let zoomView, zoomView.zoomEnabled, let pageView, let image = pageView.imageView.image else { return false }
+        let panels = panels ?? PanelDetector.panels(in: image, rightToLeft: rightToLeft)
+        self.panels = panels
+        let target = forward ? (panelIndex ?? -1) + 1 : (panelIndex ?? 0) - 1
+        guard target < panels.count, forward || panelIndex != nil else { return false }
+        guard target >= 0 else {
+            panelIndex = nil
+            zoomView.setZoomScale(zoomView.minimumZoomScale, animated: true)
+            return true
+        }
+        panelIndex = target
+        let frame = AVMakeRect(aspectRatio: image.size, insideRect: pageView.imageView.bounds)
+        let panel = panels[target]
+        let rect = CGRect(
+            x: frame.minX + panel.minX * frame.width, y: frame.minY + panel.minY * frame.height,
+            width: panel.width * frame.width, height: panel.height * frame.height
+        )
+        zoomView.zoom(to: pageView.imageView.convert(rect, to: pageView), animated: true)
+        return true
+    }
+
     @objc func reload() {
         guard let page else { return }
+        panels = nil
+        panelIndex = nil
         pageSet = false
         reloadButton.isHidden = true
         pageView?.progressView.setProgress(value: 0, withAnimation: false)
@@ -264,6 +300,8 @@ class ReaderPageViewController: BaseObservingViewController {
 
     func clearPage() {
         page = nil
+        panels = nil
+        panelIndex = nil
         pageSet = false
         pageView?.imageView.image = nil
         zoomView?.zoomEnabled = false
