@@ -142,7 +142,7 @@ struct SearchContentView: View {
         }
     }
 
-    var searchResults: some View {
+    @ViewBuilder var searchResults: some View {
         ForEach(viewModel.failures, id: \.id) { source in
             HStack {
                 Text(source.name + " · " + NSLocalizedString("SOURCE_UNAVAILABLE_SEARCH"))
