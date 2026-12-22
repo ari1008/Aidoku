@@ -142,7 +142,28 @@ struct SearchContentView: View {
         }
     }
 
-    var searchResults: some View {
+    @ViewBuilder var searchResults: some View {
+        ForEach(viewModel.failures, id: \.id) { source in
+            HStack {
+                Text(source.name + " · " + NSLocalizedString("SOURCE_UNAVAILABLE_SEARCH"))
+                Spacer()
+                Button(NSLocalizedString("RETRY")) { viewModel.retry(source) }
+                    .disabled(viewModel.isLoading)
+            }
+        }
+        ForEach(viewModel.groups, id: \.first?.manga.key) { choices in
+            if let first = choices.first {
+                Menu {
+                    ForEach(choices) { choice in
+                        Button(choice.source.name) {
+                            path.push(MangaViewController(source: choice.source, manga: choice.manga, parent: path.rootViewController))
+                        }
+                    }
+                } label: {
+                    Label(first.manga.title, systemImage: "square.stack")
+                }
+            }
+        }
         ForEach(viewModel.results) { searchResult in
             let source = searchResult.source
             let result = searchResult.result

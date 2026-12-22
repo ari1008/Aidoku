@@ -25,6 +25,7 @@ extension SearchContentView {
         var sources: [AidokuRunner.Source] = []
         var filters: [FilterValue] = []
 
+        @Published var failures: [AidokuRunner.Source] = []
         @Published var results: [SearchResult] = []
         @Published var history: [String] = []
         @Published var isLoading: Bool = false
@@ -35,7 +36,7 @@ extension SearchContentView {
         private var searchTask: Task<Void, Never>?
 
         var resultsIsEmpty: Bool {
-            !results.contains(where: { !$0.result.entries.isEmpty })
+            failures.isEmpty && !results.contains(where: { !$0.result.entries.isEmpty })
         }
 
         init() {
@@ -59,13 +60,13 @@ extension SearchContentView.ViewModel {
 
         guard searchQuery != query else { return }
         searchTask?.cancel()
+        searchQuery = query
         isLoading = true
         searchTask = Task {
             if delay {
-                try? await Task.sleep(nanoseconds: 3_000_000_000) // wait 1s
+                try? await Task.sleep(nanoseconds: 400_000_000)
             }
             guard !Task.isCancelled else { return }
-            searchQuery = query
             await fetchData(query: query)
         }
     }
@@ -93,19 +94,36 @@ extension SearchContentView.ViewModel {
             searchTask = Task {
                 isLoading = true
 
-                let filteredSources: [AidokuRunner.Source] = filteredSources()
-
-                // remove filtered out sources
-                results.removeAll { result in
-                    !filteredSources.contains(where: { $0.key == result.source.key })
-                }
-
-                // add sources that weren't included before
-                let newSources = filteredSources.filter { source in
-                    !results.contains(where: { $0.source.key == source.key })
-                }
-                await appendFetchedData(query: searchQuery, sources: newSources)
+                await fetchData(query: searchQuery)
             }
+        }
+    }
+
+    func retry(_ source: AidokuRunner.Source) {
+        guard !isLoading else { return }
+        failures.removeAll { $0.id == source.id }
+        isLoading = true
+        searchTask = Task { await appendFetchedData(query: searchQuery, sources: [source]) }
+    }
+
+    struct Choice: Identifiable {
+        let source: AidokuRunner.Source
+        let manga: AidokuRunner.Manga
+        var id: String { source.id }
+    }
+
+    var groups: [[Choice]] {
+        var grouped: [TitleMatch.Identity: [Choice]] = [:]
+        var order: [TitleMatch.Identity] = []
+        for result in results {
+            for manga in result.result.entries {
+                guard let key = TitleMatch.Identity(title: manga.title, authors: manga.authors) else { continue }
+                if grouped[key] == nil { order.append(key) }
+                grouped[key, default: []].append(Choice(source: result.source, manga: manga))
+            }
+        }
+        return order.compactMap { grouped[$0] }.filter { choices in
+            choices.count > 1 && Set(choices.map(\.id)).count == choices.count
         }
     }
 }
@@ -172,6 +190,7 @@ extension SearchContentView.ViewModel {
     }
 
     private func fetchData(query: String) async {
+        failures = []
         results = []
 
         guard !query.isEmpty else { return }
@@ -181,35 +200,30 @@ extension SearchContentView.ViewModel {
     }
 
     private func appendFetchedData(query: String, sources: [AidokuRunner.Source]) async {
-        // sources freeze if we run too many tasks concurrently, so we limit it
-        let maxConcurrentTasks = 3
-
-        await withTaskGroup(of: (AidokuRunner.Source, AidokuRunner.MangaPageResult?).self) { group in
-            // add the initial tasks to the group
-            for i in 0..<min(sources.count, maxConcurrentTasks) {
-                let source = sources[i]
-                group.addTask {
-                    (source, try? await source.getSearchMangaList(query: query, page: 1, filters: []))
-                }
+        let search = SourceSearch(query: query)
+        var pages: [String: AidokuRunner.MangaPageResult] = [:]
+        await withTaskGroup(of: (String, AidokuRunner.MangaPageResult?).self) { group in
+            var iterator = sources.makeIterator()
+            for source in sources.prefix(3) {
+                _ = iterator.next()
+                group.addTask { (source.id, await search.fetch(source)) }
             }
-
-            var index = maxConcurrentTasks
-            while let (source, result) = await group.next() {
-                if index < sources.count {
-                    // once a task completes, we can start a new one if there are still sources left
-                    let source = sources[index]
-                    group.addTask {
-                        (source, try? await source.getSearchMangaList(query: query, page: 1, filters: []))
-                    }
-                    index += 1
-                }
-                if let result {
-                    guard !Task.isCancelled else { return }
-                    results.append(.init(source: source, result: result))
+            while let (id, page) = await group.next() {
+                guard !Task.isCancelled else { return }
+                pages[id] = page
+                if let source = iterator.next() {
+                    group.addTask { (source.id, await search.fetch(source)) }
                 }
             }
         }
-
+        guard !Task.isCancelled, query == searchQuery else { return }
+        for source in sources {
+            if let page = pages[source.id] {
+                results.append(.init(source: source, result: page))
+            } else {
+                failures.append(source)
+            }
+        }
         isLoading = false
     }
 }
