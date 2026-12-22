@@ -841,3 +841,9 @@
 "METRON_SEND" = "Envoyer la lecture à Metron";
 "SPACE_LIMIT" = "Limite atteinte, réessaie plus tard.";
 "SPACE_FAILED" = "Échec de l’opération";
+
+"SPACE_AUTHOR" = "Auteur ou dessinateur";
+"SPACE_PUBLISHER" = "Éditeur";
+"SPACE_ALL_SOURCES" = "Chercher dans les sources";
+"SPACE_STACK" = "Pile de livres · ISBN et UPC";
+"SPACE_DISCOVER" = "Catalogue et scan en pile";

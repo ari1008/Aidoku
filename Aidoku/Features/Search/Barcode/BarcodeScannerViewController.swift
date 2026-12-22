@@ -14,6 +14,8 @@ final class BarcodeScannerViewController: UIViewController {
     private let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "Aidoku.BarcodeScanner")
     private lazy var previewLayer = AVCaptureVideoPreviewLayer(session: session)
+    private let batch: Bool
+    private var seen = Set<String>()
     private var hasScanned = false
 
     private let messageLabel = {
@@ -28,7 +30,8 @@ final class BarcodeScannerViewController: UIViewController {
     }()
 
     /// - Parameter onScan: Called once with a valid ISBN, after the scanner has been dismissed.
-    init(onScan: @escaping (String) -> Void) {
+    init(batch: Bool = false, onScan: @escaping (String) -> Void) {
+        self.batch = batch
         self.onScan = onScan
         super.init(nibName: nil, bundle: nil)
     }
@@ -125,9 +128,18 @@ extension BarcodeScannerViewController: AVCaptureMetadataOutputObjectsDelegate {
         from connection: AVCaptureConnection
     ) {
         // japanese books have a second barcode for the price, which isn't a valid isbn
-        let isbn = metadataObjects
+        let codes = metadataObjects
             .compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
-            .first(where: BookLookup.isValidISBN)
+        if batch {
+            for code in codes where BookLookup.isValidISBN(code) || CatalogueSearch.upc(code) != nil {
+                guard seen.insert(code).inserted else { continue }
+                onScan(code)
+                messageLabel.text = "\(seen.count) · \(code)"
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            }
+            return
+        }
+        let isbn = codes.first(where: BookLookup.isValidISBN)
         guard !hasScanned, let isbn else { return }
         hasScanned = true
         UINotificationFeedbackGenerator().notificationOccurred(.success)
