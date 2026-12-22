@@ -20,15 +20,20 @@ enum BackupFolder {
         }
     }
 
+    static func access<T>(_ action: (URL) throws -> T) throws -> T {
+        guard let bookmark = UserDefaults.standard.data(forKey: bookmarkKey) else { throw CocoaError(.fileNoSuchFile) }
+        var stale = false
+        let folder = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
+        guard !stale, folder.startAccessingSecurityScopedResource() else { throw CocoaError(.fileWriteNoPermission) }
+        defer { folder.stopAccessingSecurityScopedResource() }
+        return try action(folder)
+    }
+
     static func mirror(_ local: URL) {
         let defaults = UserDefaults.standard
-        guard let bookmark = defaults.data(forKey: bookmarkKey) else { return }
+        guard defaults.data(forKey: bookmarkKey) != nil else { return }
         do {
-            var stale = false
-            let folder = try URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale)
-            guard !stale, folder.startAccessingSecurityScopedResource() else { throw CocoaError(.fileWriteNoPermission) }
-            defer { folder.stopAccessingSecurityScopedResource() }
-            try copy(local, to: folder)
+            try access { try copy(local, to: $0) }
             defaults.set(Date.now.timeIntervalSince1970, forKey: statusKey)
         } catch {
             defaults.set(Double(-1), forKey: statusKey)
