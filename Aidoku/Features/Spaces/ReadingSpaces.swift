@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 struct SpaceDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText, .plainText] }
+    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText, .plainText, UTType(filenameExtension: "md") ?? .plainText] }
     var data: Data
     init(_ data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws {
@@ -25,6 +25,7 @@ struct ReadingSpaces: View {
     var body: some View {
         NavigationView {
             List {
+                NavigationLink(destination: Bookshelf()) { Label("SPACE_BOOKS", systemImage: "book") }
                 Section("SPACE_BUBBLES") {
                     LocalVolumeImport()
                     NavigationLink(destination: TravelView(read: read, migrate: migrate)) {

@@ -862,3 +862,12 @@
 
 "SPACE_IMPORT" = "Importer un PDF ou CBR local";
 "SPACE_IMPORT_ERROR" = "Import impossible. Vérifie le format et la taille du fichier.";
+
+"SPACE_BOOKS" = "Livres";
+"BOOK_ADD" = "Ajouter un livre";
+"BOOK_TITLE" = "Titre";
+"BOOK_CURRENT" = "Page actuelle";
+"BOOK_PAGES" = "Nombre de pages";
+"CLIP_QUOTE" = "Extrait";
+"CLIP_NOTE" = "Notes";
+"CLIP_EXPORT" = "Exporter en Markdown";
