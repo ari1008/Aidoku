@@ -995,3 +995,12 @@
 
 "SPACE_IMPORT" = "Import local PDF or CBR";
 "SPACE_IMPORT_ERROR" = "Import failed. Check file size and format.";
+
+"SPACE_BOOKS" = "Books";
+"BOOK_ADD" = "Add a book";
+"BOOK_TITLE" = "Title";
+"BOOK_CURRENT" = "Current page";
+"BOOK_PAGES" = "Page count";
+"CLIP_QUOTE" = "Excerpt";
+"CLIP_NOTE" = "Notes";
+"CLIP_EXPORT" = "Export Markdown";
