@@ -859,3 +859,6 @@
 "TRAVEL_FULL" = "Limite de stockage atteinte";
 "TRAVEL_CHAPTER" = "Numéro de chapitre";
 "TRAVEL_LANGUAGE" = "Langue";
+
+"SPACE_IMPORT" = "Importer un PDF ou CBR local";
+"SPACE_IMPORT_ERROR" = "Import impossible. Vérifie le format et la taille du fichier.";

@@ -26,6 +26,7 @@ struct ReadingSpaces: View {
         NavigationView {
             List {
                 Section("SPACE_BUBBLES") {
+                    LocalVolumeImport()
                     NavigationLink(destination: TravelView(read: read, migrate: migrate)) {
                         Label("TRAVEL", systemImage: "suitcase")
                     }
