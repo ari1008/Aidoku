@@ -305,6 +305,9 @@ extension BackupManager {
     @discardableResult
     // swiftlint:disable:next cyclomatic_complexity function_body_length
     private func doRestore(from backup: Backup) async -> Bool {
+        // clearing the library here would clear it on the other devices
+        let merges = CoreDataManager.isSyncOn
+
         await MainActor.run {
             UIApplication.shared.appDelegate?.showLoadingIndicator()
             UIApplication.shared.isIdleTimerDisabled = true
@@ -324,11 +327,12 @@ extension BackupManager {
         let mangaTask = Task {
             if let backupManga = backup.manga {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearManga(context: context)
+                    if !merges { CoreDataManager.shared.clearManga(context: context) }
                     for item in backupManga {
                         _ = item.toObject(context: context)
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -343,11 +347,12 @@ extension BackupManager {
         let categoriesTask = Task {
             if let backupCategories = backup.categories {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearCategories(context: context)
+                    if !merges { CoreDataManager.shared.clearCategories(context: context) }
                     for category in backupCategories {
                         _ = category.toObject(context: context)
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -364,7 +369,7 @@ extension BackupManager {
             try await categoriesTask.value
             if let backupLibrary = backup.library {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearLibrary(context: context)
+                    if !merges { CoreDataManager.shared.clearLibrary(context: context) }
                     let mangaByKey = Dictionary(
                         CoreDataManager.shared.getManga(context: context).map {
                             ($0.identifier, $0)
@@ -380,6 +385,11 @@ extension BackupManager {
                     for libraryBackupItem in backupLibrary {
                         let libraryObject = libraryBackupItem.toObject(context: context)
                         if let manga = mangaByKey[libraryBackupItem.identifier] {
+                            if merges, let existing = manga.libraryObject {
+                                LibraryMerge.joinLibrary(existing, libraryObject)
+                                context.delete(libraryObject)
+                                continue
+                            }
                             libraryObject.manga = manga
                             if let categories = libraryBackupItem.categories, !categories.isEmpty {
                                 libraryObject.categories = NSSet(array: categories.compactMap { categoryByTitle[$0] })
@@ -387,6 +397,7 @@ extension BackupManager {
                         }
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -401,11 +412,12 @@ extension BackupManager {
         let historyTask = Task {
             if let backupHistory = backup.history {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearHistory(context: context)
+                    if !merges { CoreDataManager.shared.clearHistory(context: context) }
                     for item in backupHistory {
                         _ = item.toObject(context: context)
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -422,7 +434,7 @@ extension BackupManager {
             try await libraryTask.value // need to make sure manga objects aren't being modified
             if let backupChapters = backup.chapters {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearChapters(context: context)
+                    if !merges { CoreDataManager.shared.clearChapters(context: context) }
                     let mangaByKey = Dictionary(
                         CoreDataManager.shared.getManga(context: context).map {
                             ($0.identifier, $0)
@@ -441,6 +453,7 @@ extension BackupManager {
                         chapter.history = historyByKey[chapter.identifier]
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -456,7 +469,7 @@ extension BackupManager {
             try await chaptersTask.value // need to link updates with chapters
             if let backupUpdates = backup.updates {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearUpdates(context: context)
+                    if !merges { CoreDataManager.shared.clearUpdates(context: context) }
                     let chaptersByKey = Dictionary(
                         CoreDataManager.shared.getChapters(context: context).map {
                             ($0.identifier, $0)
@@ -468,6 +481,7 @@ extension BackupManager {
                         update.chapter = chaptersByKey[update.identifier]
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -483,7 +497,7 @@ extension BackupManager {
             try await chaptersTask.value // need to link sessions with history, after being updated by chapters
             if let backupSessions = backup.readingSessions {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearSessions(context: context)
+                    if !merges { CoreDataManager.shared.clearSessions(context: context) }
                     let historyByKey = Dictionary(
                         CoreDataManager.shared.getHistory(context: context).map {
                             ($0.identifier, $0)
@@ -499,6 +513,7 @@ extension BackupManager {
                         session.history = historyByKey[backupSession.identifier]
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -513,11 +528,12 @@ extension BackupManager {
         let vocabTask = Task {
             if let vocabItems = backup.vocabulary {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearVocab(context: context)
+                    if !merges { CoreDataManager.shared.clearVocab(context: context) }
                     for item in vocabItems {
                         _ = item.toObject(context: context)
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -532,11 +548,12 @@ extension BackupManager {
         let trackTask = Task {
             if let backupTrackItems = backup.trackItems {
                 let result = await CoreDataManager.shared.container.performBackgroundTask { context in
-                    CoreDataManager.shared.clearTracks(context: context)
+                    if !merges { CoreDataManager.shared.clearTracks(context: context) }
                     for item in backupTrackItems {
                         _ = item.toObject(context: context)
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return true
                     } catch {
@@ -560,6 +577,7 @@ extension BackupManager {
                         needsRefresh = true
                     }
                     do {
+                        if merges { LibraryMerge(context: context) { _ in nil }.run() }
                         try context.save()
                         return (true, needsRefresh)
                     } catch {

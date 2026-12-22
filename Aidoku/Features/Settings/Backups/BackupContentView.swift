@@ -88,7 +88,7 @@ struct BackupContentView: View {
                     restore()
                 }
             } message: {
-                Text(NSLocalizedString("RESTORE_BACKUP_TEXT"))
+                Text(NSLocalizedString(CoreDataManager.isSyncOn ? "RESTORE_BACKUP_TEXT_SYNC" : "RESTORE_BACKUP_TEXT"))
             }
             .alert(NSLocalizedString("BACKUP_ERROR"), isPresented: $showRestoreErrorAlert) {
                 Button(NSLocalizedString("OK"), role: .cancel) {}

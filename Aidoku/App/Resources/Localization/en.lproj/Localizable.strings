@@ -465,6 +465,7 @@
 "SUPPPORT_DEVELOPMENT" = "Support Development";
 "GENERAL" = "General";
 "ICLOUD_SYNC" = "iCloud Sync";
+"ICLOUD_SYNC_INFO" = "Merges the library, history and reading positions of your devices. Create a backup, turn this on on each device, then close and reopen Liseron. Sources, downloads, files, excerpts, books and settings are not synced. A gray switch means that iCloud Drive is off, or that this copy of Liseron was signed without iCloud access.";
 "ICLOUD_SYNC_TEXT_EXPERIMENTAL" = "iCloud Sync is an experimental feature. Enabling or disabling it may trigger data loss.";
 "ICLOUD_SYNC_TEXT_SIDELOADED" = "iCloud Sync is only available when installed through TestFlight.";
 "INCOGNITO_MODE" = "Incognito Mode";
@@ -687,6 +688,7 @@
 "INSTALLING_SOURCES" = "Installing sources…";
 "RESTORE_BACKUP" = "Restore to this backup?";
 "RESTORE_BACKUP_TEXT" = "All current data will be removed and replaced by the data from this backup.";
+"RESTORE_BACKUP_TEXT_SYNC" = "iCloud Sync is on: this backup is added to the library of all your devices. Nothing is removed, and the furthest reading position is kept.";
 "BACKUP_IMPORT_SUCCESS" = "Backup Imported";
 "BACKUP_IMPORT_SUCCESS_TEXT" = "To restore to this backup, find it in the backups page in settings.";
 "IMPORT_FAIL" = "Import Failed";

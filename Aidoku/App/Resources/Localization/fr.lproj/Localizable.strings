@@ -115,6 +115,7 @@
 "DOWNSAMPLE_IMAGES" = "Réduire l'échantillonnage des images";
 "CORRUPTED_BACKUP_TEXT" = "Cette sauvegarde semble avoir des données mal configurées. Le renommage n'est pas possible.";
 "RESTORE_BACKUP_TEXT" = "Toutes les données actuelles seront supprimées et remplacées par les données de cette sauvegarde.";
+"RESTORE_BACKUP_TEXT_SYNC" = "La synchronisation iCloud est activée : cette sauvegarde s’ajoute à la bibliothèque de tous vos appareils. Rien n’est supprimé, et la position de lecture la plus avancée est gardée.";
 "BACKUP_IMPORT_SUCCESS" = "Sauvegarde importée";
 "IMPORT_FAIL" = "Échec de l'importation";
 "EXPORT" = "Exporter";
@@ -179,6 +180,7 @@
 "RESTORE_BACKUP" = "Restaurer avec cette sauvegarde ?";
 "MARK_ALL" = "Tout marquer";
 "ICLOUD_SYNC" = "Synchronisation iCloud";
+"ICLOUD_SYNC_INFO" = "Réunit la bibliothèque, l’historique et les positions de lecture de vos appareils. Créez une sauvegarde, activez ce réglage sur chaque appareil, puis fermez et rouvrez Liseron. Les sources, téléchargements, fichiers, extraits, livres et réglages ne sont pas synchronisés. Si l’interrupteur est gris, iCloud Drive est désactivé ou cette copie de Liseron a été signée sans accès à iCloud.";
 "INCOGNITO_MODE" = "Mode Incognito";
 "APPEARANCE" = "Apparence";
 "APPEARANCE_LIGHT" = "Clair";

@@ -5,6 +5,7 @@
 //  Created by Skitty on 8/2/22.
 //
 
+import CloudKit
 import Combine
 import CoreData
 
@@ -35,6 +36,8 @@ final class CoreDataManager: @unchecked Sendable {
     private var didLoadHistoryToken = false
     private var lastHistoryPurge: Date?
     private var usesCloudKitMirroring: Bool
+    // only accessed from remoteHistoryQueue. The first exchange looks for all copies left by an earlier run
+    private var waitingCopies = LibraryMerge.entities
 
     private static let historyTokenUrl = FileManager.default.applicationSupportDirectory
         .appendingPathComponent("historyToken.data")
@@ -45,8 +48,11 @@ final class CoreDataManager: @unchecked Sendable {
     /// Purging on every remote change notification would run once per save, so throttle it.
     private static let historyPurgeInterval: TimeInterval = 60 * 60
 
+    /// Whether what is removed here can also disappear from the other devices.
+    static var isSyncOn: Bool { AppSettings.general.icloudSync.get() }
+
     private static var shouldUseiCloud: Bool {
-        AppSettings.general.icloudSync.get() && FileManager.default.ubiquityIdentityToken != nil
+        isSyncOn && FileManager.default.ubiquityIdentityToken != nil
     }
 
     private init() {
@@ -62,6 +68,10 @@ final class CoreDataManager: @unchecked Sendable {
             self?.storeRemoteChange()
         }
         .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: NSPersistentCloudKitContainer.eventChangedNotification, object: container)
+            .sink { [weak self] in self?.cloudEventEnded($0) }
+            .store(in: &cancellables)
 
         Publishers.Merge(
             NotificationCenter.default.publisher(for: .init(AppSettings.general.icloudSync.key)),
@@ -242,17 +252,9 @@ extension CoreDataManager {
                     !transactions.isEmpty
                 else { return }
 
-                var newObjectIds = [NSManagedObjectID]()
+                var newEntities: Set<String> = []
                 var shouldUpdateLibrary = false
                 var shouldUpdateHistory = false
-                let entityNames = [
-                    CategoryObject.entity().name,
-                    ChapterObject.entity().name,
-                    HistoryObject.entity().name,
-                    LibraryMangaObject.entity().name,
-                    MangaObject.entity().name,
-                    TrackObject.entity().name
-                ]
 
                 for
                     transaction in transactions
@@ -260,26 +262,29 @@ extension CoreDataManager {
                 {
                     for
                         change in transaction.changes!
-                        where entityNames.contains(change.changedObjectID.entity.name)
+                        where LibraryMerge.entities.contains(change.changedObjectID.entity.name ?? "")
+                            || change.changedObjectID.entity.name == LibraryMangaObject.entity().name
                     {
                         shouldUpdateLibrary = true
                         if change.changedObjectID.entity.name == HistoryObject.entity().name {
                             shouldUpdateHistory = true
                         }
-                        if change.changeType == .insert {
-                            newObjectIds.append(change.changedObjectID)
+                        if change.changeType == .insert, let name = change.changedObjectID.entity.name {
+                            newEntities.insert(name)
                         }
                     }
                 }
 
-                if !newObjectIds.isEmpty {
-                    self.deduplicate(objectIds: newObjectIds)
+                if !newEntities.isEmpty {
+                    self.mergeCopies(newEntities.union(self.waitingCopies))
                 }
 
                 self.setHistoryToken(transactions.last!.token)
 
                 if shouldUpdateLibrary {
                     Task { @MainActor [shouldUpdateHistory] in
+                        // before anything shows the new series
+                        await AdultContent.hide()
                         NotificationCenter.default.post(name: .updateLibrary, object: nil)
                         if shouldUpdateHistory {
                             NotificationCenter.default.post(name: .updateHistory, object: nil)
@@ -336,70 +341,38 @@ extension CoreDataManager {
         try? data.write(to: Self.historyTokenUrl, options: .atomic)
     }
 
-    func deduplicate(objectIds: [NSManagedObjectID]) {
+    /// Joins the copies that iCloud brought. Those it does not know yet wait for the end of the next exchange.
+    private func mergeCopies(_ entities: Set<String>) {
+        guard !entities.isEmpty else { return }
         let context = container.newBackgroundContext()
         context.mergePolicy = NSMergePolicy(merge: .mergeByPropertyObjectTrumpMergePolicyType)
-        // Work in batches, saving and resetting in between.
-        for batch in objectIds.chunked(into: 500) {
-            context.performAndWait {
-                for objectId in batch {
-                    deduplicate(objectId: objectId, context: context)
-                }
-                do {
-                    try context.save()
-                } catch {
-                    LogManager.logger.error("deduplicate: \(error.localizedDescription)")
-                }
-                context.reset()
+        context.performAndWait {
+            waitingCopies = LibraryMerge(context: context) { [container] id in
+                container.recordID(for: id)?.recordName
+            }.run(entities)
+            guard context.hasChanges else { return }
+            do {
+                try context.save()
+            } catch {
+                LogManager.logger.error("mergeCopies: \(error.localizedDescription)")
+                waitingCopies = entities
             }
         }
     }
 
-    func deduplicate(objectId: NSManagedObjectID, context: NSManagedObjectContext) {
-        guard let object = try? context.existingObject(with: objectId) else { return }
-
-        let request: NSFetchRequest<NSFetchRequestResult>?
-
-        if let object = object as? MangaObject {
-            request = MangaObject.fetchRequest()
-            request?.predicate = NSPredicate(format: "sourceId == %@ AND id == %@", object.sourceId, object.id)
-        } else if let object = object as? CategoryObject {
-            request = CategoryObject.fetchRequest()
-            request?.predicate = NSPredicate(format: "title == %@", object.title ?? "")
-        } else if let object = object as? ChapterObject {
-            request = ChapterObject.fetchRequest()
-            request?.predicate = NSPredicate(
-                format: "sourceId == %@ AND mangaId == %@ AND id == %@",
-                object.sourceId, object.mangaId, object.id
-            )
-        } else if let object = object as? HistoryObject {
-            request = HistoryObject.fetchRequest()
-            request?.predicate = NSPredicate(
-                format: "sourceId == %@ AND mangaId == %@ AND chapterId == %@",
-                object.sourceId, object.mangaId, object.chapterId
-            )
-        } else if let object = object as? LibraryMangaObject {
-            request = LibraryMangaObject.fetchRequest()
-            request?.predicate = NSPredicate(
-                format: "manga.sourceId == %@ AND manga.id == %@",
-                object.manga?.sourceId ?? "", object.manga?.id ?? ""
-            )
-        } else if let object = object as? TrackObject {
-            request = TrackObject.fetchRequest()
-            request?.predicate = NSPredicate(format: "id == %@ AND trackerId == %@", object.id ?? "", object.trackerId ?? "")
-        } else {
-            request = nil
+    private func cloudEventEnded(_ notification: Notification) {
+        let key = NSPersistentCloudKitContainer.eventNotificationUserInfoKey
+        guard
+            let event = notification.userInfo?[key] as? NSPersistentCloudKitContainer.Event,
+            event.endDate != nil
+        else { return }
+        if let error = event.error {
+            LogManager.logger.error("iCloud sync: \(error.localizedDescription)")
         }
-
-        guard let request = request else { return }
-
-        if (try? context.count(for: request)) ?? 0 > 1 {
-            guard let objects = try? context.fetch(request) else { return }
-            for object in objects.dropFirst(1) {
-                if let object = object as? NSManagedObject {
-                    context.delete(object)
-                }
-            }
+        guard event.succeeded, event.type != .setup else { return }
+        remoteHistoryQueue.addOperation { [weak self] in
+            guard let self else { return }
+            self.mergeCopies(self.waitingCopies)
         }
     }
 }

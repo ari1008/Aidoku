@@ -112,11 +112,7 @@ enum Settings {
                         ])))
                     ],
                     icon: .system(name: "icloud.fill", color: "blue"),
-                    info: NSLocalizedString(
-                        AppSettings.flags.isSideloaded.get()
-                            ? "ICLOUD_SYNC_TEXT_SIDELOADED"
-                            : "ICLOUD_SYNC_TEXT_EXPERIMENTAL"
-                    )
+                    info: NSLocalizedString("ICLOUD_SYNC_INFO")
                 ))
             ),
             .init(

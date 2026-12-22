@@ -185,10 +185,14 @@ extension CoreDataManager {
 
             for history in objects {
                 // remove duplicate read history objects for the same chapter
-                if historyDict[history.chapterId] != nil {
-                    needsSave = true
-                    context.delete(history)
-                    continue
+                if let known = historyDict[history.chapterId] {
+                    // with iCloud, the devices agree on the one to remove when they merge
+                    if !Self.isSyncOn {
+                        needsSave = true
+                        context.delete(history)
+                        continue
+                    }
+                    if known.page == -1 || (!history.completed && Int(history.progress) <= known.page) { continue }
                 }
                 // link history to chapter if link is missing
                 if inLibrary && history.chapter == nil {

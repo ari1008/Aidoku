@@ -284,7 +284,7 @@ extension LocalFileDataManager {
 
         // remove chapters from db that no longer exist on disk
         let chaptersToRemove = dbChapters.filter { chapter in
-            guard let path = chapter.fileInfo?.path else { return false }
+            guard !CoreDataManager.isSyncOn, let path = chapter.fileInfo?.path else { return false }
             let fileName = URL(fileURLWithPath: path).lastPathComponent
             return !availableChapters.contains(fileName)
         }

@@ -576,7 +576,8 @@ extension LocalFileManager {
             let (toRemove, toAdd) = await LocalFileDataManager.shared.findMangaDiskChanges(mangaFolders: mangaFolders)
 
             // remove manga from db that no longer exist on disk
-            for mangaId in toRemove {
+            // with icloud, they can come from another device, which would lose them as well
+            for mangaId in toRemove where !CoreDataManager.isSyncOn {
                 await removeManga(with: mangaId)
             }
 

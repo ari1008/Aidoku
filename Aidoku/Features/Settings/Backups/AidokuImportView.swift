@@ -73,7 +73,7 @@ struct AidokuImportView: View {
                 }
             }
         } message: {
-            Text("AIDOKU_RESTORE_WARNING")
+            Text(NSLocalizedString(CoreDataManager.isSyncOn ? "RESTORE_BACKUP_TEXT_SYNC" : "AIDOKU_RESTORE_WARNING"))
         }
     }
 

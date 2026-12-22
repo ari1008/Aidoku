@@ -254,10 +254,10 @@ extension LibraryViewModel {
                 return (false, true, pinnedManga, manga, sourceKeys)
             }
 
-            let rules = HiddenLibrary.onScreen()
+            let rules = HiddenLibrary.onScreen(), newAdult = AdultContent.NewSeries()
             let libraryObjects = fetchedObjects.filter { object in
-                guard let id = object.manga?.identifier else { return false }
-                return !rules.contains(id)
+                guard let manga = object.manga else { return false }
+                return !rules.contains(manga.identifier) && !newAdult.contains(manga)
             }
             let actuallyEmpty = libraryObjects.isEmpty
 

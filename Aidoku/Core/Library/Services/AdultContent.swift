@@ -35,6 +35,18 @@ enum AdultContent {
         AppSettings.library.hideAdult.get() && source.contentRating == .primarilyNsfw
     }
 
+    /// Series that iCloud or a source just brought, which the rules do not know yet.
+    struct NewSeries {
+        private let applies = !HiddenMode.isOn && AppSettings.library.hideAdult.get()
+        private let shown = AdultContent.shown()
+
+        func contains(_ object: MangaObject) -> Bool {
+            applies && !shown.contains(object.identifier) && AdultContent.matches(
+                rating: AidokuRunner.ContentRating(rawValue: UInt8(object.nsfw + 1)) ?? .unknown, tags: object.tags ?? [], source: nil
+            )
+        }
+    }
+
     /// Looks through all known series, as a source can rate one after it was added or read.
     @MainActor
     static func hide() async {
