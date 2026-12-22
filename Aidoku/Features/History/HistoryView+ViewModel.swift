@@ -494,8 +494,10 @@ extension HistoryView.ViewModel {
 
         var counts: [MangaIdentifier: Int] = [:]  // keyed by manga key
 
+        let rules = HiddenLibrary.load()
         for entry in entries {
             let mangaId = entry.chapterId.mangaIdentifier
+            guard !rules.contains(mangaId) else { continue }
             if let existingCount = counts[mangaId] {
                 counts[mangaId] = existingCount + 1
                 continue
