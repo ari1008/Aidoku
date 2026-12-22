@@ -231,6 +231,17 @@ class SearchViewController: UIViewController {
     }
 
     func observe() {
+        NotificationCenter.default.publisher(for: HiddenLibrary.changed)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.viewModel.search(query: "", delay: true)
+                self.viewModel.results = []
+                self.searchController.searchBar.text = ""
+                self.searchText = ""
+            }
+            .store(in: &cancellables)
+
         NotificationCenter.default.publisher(for: .updateSourceList)
             .sink { [weak self] _ in
                 guard let self else { return }

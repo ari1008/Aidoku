@@ -274,7 +274,7 @@ extension SettingsTrackingView {
                     return manga.compactMap { $0.manga?.toNewManga() }
                 }
                 for manga in libraryManga {
-                    guard tracker.canRegister(mangaId: manga.identifier) else {
+                    guard !HiddenLibrary.load().contains(manga.identifier), tracker.canRegister(mangaId: manga.identifier) else {
                         continue
                     }
                     do {
