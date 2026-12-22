@@ -493,7 +493,7 @@ extension AppDelegate {
     }
 
     func handleUrl(url: URL) {
-        if url.scheme == "aidoku" { // aidoku://
+        if url.scheme == "liseron" { // liseron://
             if url.host == "addSourceList" { // addSourceList?url=
                 let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
                 if
@@ -863,7 +863,7 @@ extension AppDelegate: @MainActor UNUserNotificationCenterDelegate {
             let mangaId = userInfo[NotificationManager.mangaIdInfoKey] as? String,
             let encodedSource = sourceId.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed),
             let encodedManga = mangaId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-            let url = URL(string: "aidoku://\(encodedSource)/\(encodedManga)")
+            let url = URL(string: "liseron://\(encodedSource)/\(encodedManga)")
         {
             Task { @MainActor in
                 self.handleUrl(url: url)
