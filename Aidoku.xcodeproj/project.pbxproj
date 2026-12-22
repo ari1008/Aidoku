@@ -18,6 +18,7 @@
 		FB4EEBE027A4F5C1005081A3 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */; };
 		FB662EDE2DA816CF00007514 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = FB662EDD2DA816CF00007514 /* MarkdownUI */; };
 		FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = FB7B7ED7278CE949001E6EAF /* ZIPFoundation */; };
+		AB7B7ED8278CE949001E6EAF /* libarchive in Frameworks */ = {isa = PBXBuildFile; productRef = AB7B7ED7278CE949001E6EAF /* libarchive */; };
 		FBAED40C2E3A762800B81E74 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = FBAED40B2E3A762800B81E74 /* SwiftUIIntrospect */; };
 		FBBCB31D2E08D6B000ED5CAB /* Gifu in Frameworks */ = {isa = PBXBuildFile; productRef = FBBCB31C2E08D6B000ED5CAB /* Gifu */; };
 		FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */ = {isa = PBXBuildFile; productRef = FBE53F0B29CC015E00899601 /* AsyncDisplayKit */; };
@@ -127,6 +128,7 @@
 				FBBCB31D2E08D6B000ED5CAB /* Gifu in Frameworks */,
 				FBE53F0C29CC015E00899601 /* AsyncDisplayKit in Frameworks */,
 				FB7B7ED8278CE949001E6EAF /* ZIPFoundation in Frameworks */,
+				AB7B7ED8278CE949001E6EAF /* libarchive in Frameworks */,
 				FB2C83992E43F074003CA85F /* SwiftSoup in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -242,6 +244,7 @@
 			name = Aidoku;
 			packageProductDependencies = (
 				FB7B7ED7278CE949001E6EAF /* ZIPFoundation */,
+				AB7B7ED7278CE949001E6EAF /* libarchive */,
 				FB17114A296770CC00AD523D /* NukeUI */,
 				FBE53F0B29CC015E00899601 /* AsyncDisplayKit */,
 				FB3737D02D17458400AB1551 /* AidokuRunner */,
@@ -348,6 +351,7 @@
 			mainGroup = FB1B4825277CE18D0056D02C;
 			packageReferences = (
 				FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */,
 				FB171149296770CC00AD523D /* XCRemoteSwiftPackageReference "Nuke" */,
 				FBE53F0A29CC015E00899601 /* XCRemoteSwiftPackageReference "Texture" */,
 				FB662EDC2DA816CF00007514 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
@@ -885,6 +889,14 @@
 				minimumVersion = 0.9.9;
 			};
 		};
+		AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/matteo-pacini/libarchive-for-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.0.0;
+			};
+		};
 		FBAED40A2E3A762800B81E74 /* XCRemoteSwiftPackageReference "swiftui-introspect" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/siteline/swiftui-introspect";
@@ -948,6 +960,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = FB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
+		};
+		AB7B7ED7278CE949001E6EAF /* libarchive */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AB7B7ED6278CE949001E6EAF /* XCRemoteSwiftPackageReference "libarchive-for-swift" */;
+			productName = libarchive;
 		};
 		FBAED40B2E3A762800B81E74 /* SwiftUIIntrospect */ = {
 			isa = XCSwiftPackageProductDependency;

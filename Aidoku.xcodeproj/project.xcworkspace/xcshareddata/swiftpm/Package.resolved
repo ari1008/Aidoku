@@ -1,5 +1,5 @@
 {
-  "originHash" : "2a03085cc27e6126636f23e5314c8863e452ac74984aadf2747627a82b4f8612",
+  "originHash" : "ca0968582d40e2293b32ba44979462a31948aeffe2a0749e077c168ac7be39f7",
   "pins" : [
     {
       "identity" : "aidokurunner",
@@ -26,6 +26,15 @@
       "state" : {
         "branch" : "main",
         "revision" : "bc62d2becc3c2dac0f6abd1cbaa1df11b1ea1acc"
+      }
+    },
+    {
+      "identity" : "libarchive-for-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matteo-pacini/libarchive-for-swift.git",
+      "state" : {
+        "revision" : "e8b70b7f0e15108a828362fe696e63898d5be916",
+        "version" : "1.0.0"
       }
     },
     {
