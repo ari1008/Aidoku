@@ -73,6 +73,11 @@ struct MangaView: View {
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+
+                    Button(NSLocalizedString("TRAVEL_BACKUP"), action: migrate)
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 } else {
                     ForEach(viewModel.chapters.indices, id: \.self) { index in
                         let chapter = viewModel.chapters[index]
@@ -583,20 +588,21 @@ extension MangaView {
                     )
                 )
             },
-            migrate: {
-                let migrateView = MigrateSelectDestinationView(
-                    selectedSeries: [viewModel.manga],
-                    selectedSources: viewModel.source.flatMap { [$0.toInfo()] } ?? []
-                )
-                let viewController = SwiftUINavigationViewController(rootView: migrateView)
-                path.present(viewController)
-            },
+            migrate: migrate,
             showShareSheet: showShareSheet(item:),
             removeDownloads: {
                 showRemoveAllConfirm = true
             },
             editMode: $editMode
         ).equatable()
+    }
+
+    func migrate() {
+        let migrateView = MigrateSelectDestinationView(
+            selectedSeries: [viewModel.manga],
+            selectedSources: viewModel.source.flatMap { [$0.toInfo()] } ?? []
+        )
+        path.present(SwiftUINavigationViewController(rootView: migrateView))
     }
 
     func downloadChapters(unread: Bool, limit: Int? = nil) {
