@@ -22,6 +22,7 @@ struct Backup: Codable, Hashable, Identifiable, Sendable {
     var sources: [BackupSource]?
     var sourceLists: [String]?
     var settings: [String: JSONAnyValue]?
+    var hiddenLibrary: HiddenLibrary?
     var date: Date
     var name: String?
     var automatic: Bool?
