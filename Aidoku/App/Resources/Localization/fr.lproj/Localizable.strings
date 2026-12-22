@@ -923,3 +923,15 @@
 "PRESS_FIND_FEEDS" = "Chercher les flux";
 "PRESS_NO_FEED" = "Aucun nouveau flux trouvé à cette adresse. Essayez l’adresse d’un flux RSS.";
 "PRESS_SOURCE_INFO" = "Saisissez l’adresse du site d’un journal ou d’un de ses flux RSS. Recommencez pour ajouter d’autres flux.";
+
+"AIDOKU_IMPORT" = "Importer depuis Aidoku";
+"AIDOKU_STEP_BACKUP" = "1. Dans Aidoku, ouvrez Réglages, puis Sauvegardes, et créez une sauvegarde.";
+"AIDOKU_STEP_FOLDER" = "2. Ici, choisissez le dossier Aidoku, dans « Sur mon iPad » ou « Sur mon iPhone ».";
+"AIDOKU_CHOOSE" = "Choisir le dossier Aidoku";
+"AIDOKU_INFO" = "La bibliothèque, l’historique, les listes de sources et les réglages viennent de la sauvegarde. Les chapitres téléchargés et les fichiers locaux sont copiés. Rien ne change dans Aidoku. La copie demande autant d’espace libre que les téléchargements.";
+"AIDOKU_FILES %lld" = "Fichiers copiés : %lld";
+"AIDOKU_BACKUP_FOUND" = "Sauvegarde du";
+"AIDOKU_RESTORE" = "Restaurer cette sauvegarde";
+"AIDOKU_RESTORE_WARNING" = "La bibliothèque et l’historique de Liseron sont remplacés par ceux de la sauvegarde. Les livres et la presse ne changent pas.";
+"AIDOKU_NO_BACKUP" = "Aucune sauvegarde dans ce dossier. Créez-en une dans Aidoku, puis choisissez à nouveau le dossier.";
+"AIDOKU_FAILED" = "L’import a échoué. Vérifiez que vous avez choisi le dossier Aidoku et qu’il reste assez d’espace libre.";

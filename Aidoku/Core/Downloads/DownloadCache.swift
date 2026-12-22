@@ -44,6 +44,12 @@ class DownloadCache {
         loaded = true
     }
 
+    /// Reads the folders again at the next use, after files were added from outside.
+    func reload() {
+        rootDirectory.subdirectories = [:]
+        loaded = false
+    }
+
     // add chapter to directory cache
     func add(chapter: ChapterIdentifier) {
         let sourceDirectory = rootDirectory.subdirectories[chapter.sourceKey.directoryName]

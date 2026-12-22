@@ -1056,3 +1056,15 @@
 "PRESS_FIND_FEEDS" = "Find feeds";
 "PRESS_NO_FEED" = "No new feed was found at this address. Try the address of an RSS feed.";
 "PRESS_SOURCE_INFO" = "Enter the address of a newspaper's site, or of one of its RSS feeds. Repeat to add more feeds.";
+
+"AIDOKU_IMPORT" = "Import from Aidoku";
+"AIDOKU_STEP_BACKUP" = "1. In Aidoku, open Settings, then Backups, and create a backup.";
+"AIDOKU_STEP_FOLDER" = "2. Here, choose the Aidoku folder, in “On My iPad” or “On My iPhone”.";
+"AIDOKU_CHOOSE" = "Choose the Aidoku folder";
+"AIDOKU_INFO" = "Library, history, source lists and settings come from the backup. Downloaded chapters and local files are copied. Nothing changes in Aidoku. The copy needs as much free space as the downloads.";
+"AIDOKU_FILES %lld" = "Files copied: %lld";
+"AIDOKU_BACKUP_FOUND" = "Backup from";
+"AIDOKU_RESTORE" = "Restore this backup";
+"AIDOKU_RESTORE_WARNING" = "The library and history in Liseron are replaced by those of the backup. Books and press stay as they are.";
+"AIDOKU_NO_BACKUP" = "No backup in this folder. Create one in Aidoku, then choose the folder again.";
+"AIDOKU_FAILED" = "Import failed. Check that you chose the Aidoku folder and that there is enough free space.";

@@ -35,6 +35,9 @@ struct BackupsView: View {
     var body: some View {
         let list = List {
             Section {
+                NavigationLink("AIDOKU_IMPORT", destination: AidokuImportView())
+            }
+            Section {
                 ForEach(backupUrls, id: \.self) { url in
                     let backup = backups[url]
 

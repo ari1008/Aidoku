@@ -238,6 +238,11 @@ extension DownloadManager {
         invalidateDownloadedMangaCache()
     }
 
+    func reloadCache() async {
+        await cache.reload()
+        invalidateDownloadedMangaCache()
+    }
+
     /// Remove downloads for specified chapters.
     func delete(chapters: [ChapterIdentifier]) async {
         for chapter in chapters {
