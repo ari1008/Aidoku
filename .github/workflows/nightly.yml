@@ -1,34 +1,37 @@
-name: Build and upload nightly ipa
+name: Build Liseron ipa
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [liseron]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    # image with Xcode 27 and the iOS platform preinstalled
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      # "xcode-27" image comes with necessary software preinstalled
-      # - name: Set up Xcode
-      #   uses: maxim-lobanov/setup-xcode@v1
-      #   with:
-      #     xcode-version: "27.0"
-      # - name: Install Xcode platforms
-      #   run: |
-      #     xcrun simctl list > /dev/null # fixes next command sometimes failing
-      #     xcodebuild -downloadPlatform iOS
-      - name: Get commit SHA
-        id: commitinfo
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Build
-        run: xcodebuild -scheme "Aidoku" -configuration Release archive -archivePath build/Aidoku.xcarchive -skipPackagePluginValidation CODE_SIGN_IDENTITY= CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
-      - name: Package ipa
-        run: |
-          mkdir Payload
-          cp -r build/Aidoku.xcarchive/Products/Applications/Aidoku.app Payload
-          zip -r Aidoku-iOS_nightly-${{ steps.commitinfo.outputs.sha_short }}.ipa Payload
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
         with:
-          name: Aidoku-iOS_nightly-${{ steps.commitinfo.outputs.sha_short }}.ipa
-          path: Aidoku-iOS_nightly-${{ steps.commitinfo.outputs.sha_short }}.ipa
+          persist-credentials: false
+      - name: Build and package
+        run: scripts/package-ios.sh
+      # the sideloading tool signs the app: no certificate, profile or key belongs here
+      - name: Check that the ipa carries no signature
+        run: |
+          contents=$(unzip -Z1 build/Liseron-*.ipa)
+          grep -qx 'Payload/Aidoku.app/Aidoku' <<< "$contents"
+          if grep -E 'embedded\.mobileprovision|_CodeSignature|\.(p12|p8|cer|pem)$' <<< "$contents"; then exit 1; fi
+      - name: Upload ipa
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/Liseron-*.ipa
+          archive: false
           if-no-files-found: error
