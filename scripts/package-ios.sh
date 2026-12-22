@@ -13,6 +13,7 @@ xcodebuild -scheme Aidoku -configuration Release -destination 'generic/platform=
 staging=$(mktemp -d "$PWD/build/package.XXXXXXXX")
 mkdir "$staging/Payload"
 ditto "$archive/Products/Applications/Aidoku.app" "$staging/Payload/Aidoku.app"
-ditto -c -k --keepParent "$staging/Payload" "$output"
+# without the options, macOS attributes become "._" files inside the app
+ditto -c -k --norsrc --noextattr --keepParent "$staging/Payload" "$output"
 unzip -tq "$output"
 shasum -a 256 "$output"

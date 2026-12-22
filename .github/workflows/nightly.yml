@@ -27,11 +27,11 @@ jobs:
       - name: Build and package
         run: scripts/package-ios.sh
       # the sideloading tool signs the app: no certificate, profile or key belongs here
-      - name: Check that the ipa carries no signature
+      - name: Check that the ipa carries no signature or stray file
         run: |
           contents=$(unzip -Z1 build/Liseron-*.ipa)
           grep -qx 'Payload/Aidoku.app/Aidoku' <<< "$contents"
-          if grep -E 'embedded\.mobileprovision|_CodeSignature|\.(p12|p8|cer|pem)$' <<< "$contents"; then exit 1; fi
+          if grep -E 'embedded\.mobileprovision|_CodeSignature|\.(p12|p8|cer|pem)$|/\._' <<< "$contents"; then exit 1; fi
       - name: Name the release
         id: version
         run: |
