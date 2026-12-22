@@ -15,7 +15,7 @@ private struct ShortcutProvider: TimelineProvider {
     }
 }
 
-private struct ShortcutWidget: Widget {
+@MainActor private struct ShortcutWidget {
     let route: String
     let label: LocalizedStringKey
     let symbol: String
@@ -45,11 +45,29 @@ private struct ShortcutWidget: Widget {
     }
 }
 
+private struct LibraryWidget: Widget {
+    var body: some WidgetConfiguration {
+        ShortcutWidget(route: "library", label: "LIBRARY", symbol: "books.vertical.fill").body
+    }
+}
+
+private struct SearchWidget: Widget {
+    var body: some WidgetConfiguration {
+        ShortcutWidget(route: "search", label: "SEARCH", symbol: "magnifyingglass").body
+    }
+}
+
+private struct HistoryWidget: Widget {
+    var body: some WidgetConfiguration {
+        ShortcutWidget(route: "history", label: "HISTORY", symbol: "clock.fill").body
+    }
+}
+
 @main
 struct LiseronWidgets: WidgetBundle {
     var body: some Widget {
-        ShortcutWidget(route: "library", label: "LIBRARY", symbol: "books.vertical.fill")
-        ShortcutWidget(route: "search", label: "SEARCH", symbol: "magnifyingglass")
-        ShortcutWidget(route: "history", label: "HISTORY", symbol: "clock.fill")
+        LibraryWidget()
+        SearchWidget()
+        HistoryWidget()
     }
 }
