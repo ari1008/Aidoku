@@ -3,18 +3,17 @@ import Foundation
 struct HiddenLibrary: Codable, Hashable, Sendable {
     var sources: Set<String> = []
     var series: Set<MangaIdentifier> = []
-    /// Series hidden by the adult content rule. Unlike the others, the library can show them on demand.
+    /// Series hidden by the adult content rule.
     var adult: Set<MangaIdentifier> = []
 
     func contains(_ id: MangaIdentifier) -> Bool {
         sources.contains(id.sourceKey) || series.contains(id) || adult.contains(id)
     }
 
-    /// What the screens leave out. Trackers, notifications and exports keep to `load`, which always hides everything.
+    /// What the screens leave out: nothing while the hidden mode is on.
+    /// Trackers, notifications and exports keep to `load`, which always hides everything.
     static func onScreen() -> Self {
-        var rules = load()
-        if AdultContent.revealed { rules.adult = [] }
-        return rules
+        HiddenMode.isOn ? Self() : load()
     }
 
     static let changed = Notification.Name("Library.visibilityChanged")
@@ -30,13 +29,17 @@ struct HiddenLibrary: Codable, Hashable, Sendable {
     }
 
     // Apply exclusions before Core Data pagination, including for sparse pages.
-    var visiblePredicate: NSPredicate? {
+    var visiblePredicate: NSPredicate? { visiblePredicate(prefix: "") }
+
+    /// - Parameter prefix: Path to the object that names the series, such as `history.`.
+    func visiblePredicate(prefix: String) -> NSPredicate? {
+        let source = prefix + "sourceId", manga = prefix + "mangaId"
         var excluded: [NSPredicate] = []
         if !sources.isEmpty {
-            excluded.append(NSPredicate(format: "sourceId IN %@", Array(sources)))
+            excluded.append(NSPredicate(format: "%K IN %@", source, Array(sources)))
         }
-        for (source, ids) in Dictionary(grouping: series.union(adult), by: \.sourceKey) {
-            excluded.append(NSPredicate(format: "sourceId == %@ AND mangaId IN %@", source, ids.map(\.mangaKey)))
+        for (key, ids) in Dictionary(grouping: series.union(adult), by: \.sourceKey) {
+            excluded.append(NSPredicate(format: "%K == %@ AND %K IN %@", source, key, manga, ids.map(\.mangaKey)))
         }
         guard !excluded.isEmpty else { return nil }
         return NSCompoundPredicate(notPredicateWithSubpredicate: NSCompoundPredicate(orPredicateWithSubpredicates: excluded))

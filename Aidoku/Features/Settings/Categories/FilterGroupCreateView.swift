@@ -204,7 +204,7 @@ extension FilterGroupCreateView {
             let libraryObjects = (try? context.fetch(request)) ?? []
 
             var sourceKeys: Set<String> = []
-            let rules = HiddenLibrary.load()
+            let rules = HiddenLibrary.onScreen()
             for object in libraryObjects {
                 guard let manga = object.manga, !rules.contains(manga.identifier) else { continue }
                 sourceKeys.insert(manga.sourceId)

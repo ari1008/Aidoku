@@ -32,7 +32,7 @@ struct LocalTrackingRow: Codable, Identifiable, Equatable {
     static func load() async -> [Self] {
         let tracks = await TrackStore.shared.all()
         return await CoreDataManager.shared.container.performBackgroundTask { context in
-            let hidden = HiddenLibrary.load()
+            let hidden = HiddenLibrary.onScreen()
             let types = SeriesTypes.load()
             return CoreDataManager.shared.getTracks(trackerId: LocalTracker.trackerId, context: context).compactMap { object in
                 guard let sourceKey = object.sourceId, let mangaKey = object.mangaId, let id = object.id else { return nil }

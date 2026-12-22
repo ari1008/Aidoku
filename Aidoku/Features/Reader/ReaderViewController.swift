@@ -1081,6 +1081,7 @@ extension ReaderViewController: @MainActor ReaderHoldingDelegate {
     }
 
     private func setCurrentPages(_ pages: ClosedRange<Int>, position: Double? = nil) {
+        HiddenMode.noteActivity()
         guard let totalPages = toolbarView.totalPages else { return }
 
         updateDescriptionButton(pages: pages)

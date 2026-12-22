@@ -98,8 +98,8 @@ struct MigrateSelectDestinationView: View {
 
 extension MigrateSelectDestinationView {
     func loadSources() async {
-        availableSources = await SourceManager.shared.getSourceInfos(includeDisabled: false)
-        pinnedSources = await SourceManager.shared.getPinned().map { $0.toInfo() }
+        availableSources = await SourceManager.shared.getSourceInfos(includeDisabled: false).filter(HiddenMode.shows)
+        pinnedSources = await SourceManager.shared.getPinned().map { $0.toInfo() }.filter(HiddenMode.shows)
     }
 }
 

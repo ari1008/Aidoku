@@ -22,6 +22,7 @@ struct LibrarySettings: Sendable {
             pinTitles,
             lockLibrary,
             hideAdult,
+            hiddenModeMinutes,
             currentCategory,
             defaultCategory,
             lockedCategories,
@@ -50,6 +51,7 @@ struct LibrarySettings: Sendable {
     let pinTitles = SettingsKey<String>("Library.pinTitles", default: LibraryViewModel.PinType.none.rawValue)
     let lockLibrary = SettingsKey<Bool>("Library.lockLibrary", default: false)
     let hideAdult = SettingsKey<Bool>("Library.hideAdult", default: true)
+    let hiddenModeMinutes = SettingsKey<Int>("Library.hiddenModeMinutes", default: 5)
 
     let currentCategory = SettingsKey<String?>("Library.currentCategory")
     let defaultCategory = SettingsKey<String?>("Library.defaultCategory")

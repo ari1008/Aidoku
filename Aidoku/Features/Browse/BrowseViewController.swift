@@ -146,7 +146,8 @@ class BrowseViewController: BaseTableViewController {
         dataSource.onReorder = { [weak self] snapshot in
             guard let self = self else { return }
             let sourceList = snapshot.itemIdentifiers(inSection: .pinned).map { $0.info.sourceId }
-            AppSettings.browse.pinnedList.set(sourceList)
+            let hidden = AppSettings.browse.pinnedList.get().filter(self.viewModel.hiddenSourceKeys.contains)
+            AppSettings.browse.pinnedList.set(sourceList + hidden)
 
             if sourceList.isEmpty { self.stopEditing() }
             Task { @MainActor in

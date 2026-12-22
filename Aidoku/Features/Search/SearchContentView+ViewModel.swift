@@ -130,7 +130,8 @@ extension SearchContentView.ViewModel {
 
 extension SearchContentView.ViewModel {
     private func updateHistory(query: String) {
-        guard !query.isEmpty else { return }
+        // a search made in the hidden mode leaves no trace
+        guard !query.isEmpty, !HiddenMode.isOn else { return }
 
         var newHistory = history
 
@@ -150,9 +151,8 @@ extension SearchContentView.ViewModel {
     }
 
     private func filteredSources() -> [AidokuRunner.Source] {
-        let rules = HiddenLibrary.onScreen()
-        return sources.filter { source in
-            guard !rules.sources.contains(source.id) else { return false }
+        sources.filter { source in
+            guard HiddenMode.shows(source.toInfo()) else { return false }
             for filter in filters {
                 switch filter {
                     case .multiselect(let id, let included, let excluded):

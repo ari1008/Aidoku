@@ -601,7 +601,7 @@ extension BackupManager {
             if
                 !missingSourceKeys.isEmpty,
                 Reachability.getConnectionType() != .none,
-                await confirmExternalSourceRestore(keys: missingSourceKeys)
+                await confirmExternalSourceRestore(names: HiddenMode.isOn ? missingSourceKeys.sorted() : backup.presentable(missingSourceKeys))
             {
                 await MainActor.run {
                     UIApplication.shared.isIdleTimerDisabled = true
@@ -635,6 +635,9 @@ extension BackupManager {
             }
         }
 
+        // before anything shows the restored series
+        await AdultContent.hide()
+
         NotificationCenter.default.post(name: .updateHistory, object: nil)
         NotificationCenter.default.post(name: .updateTrackers, object: nil)
         NotificationCenter.default.post(name: .updateCategories, object: nil)
@@ -642,6 +645,7 @@ extension BackupManager {
 
         let backupSourceKeys = backup.externalSourceKeys.union((backup.sources ?? []).map(\.id))
         let missingSourceKeys = await SourceManager.shared.missingExternalSourceKeys(in: backupSourceKeys)
+        let missingSources = await HiddenMode.isOn ? missingSourceKeys.sorted() : backup.presentable(missingSourceKeys)
 
         await Task { @MainActor [backupError] in
             let delegate = UIApplication.shared.appDelegate
@@ -656,16 +660,14 @@ extension BackupManager {
                 )
             } else {
                 // show missing sources alert if there are any
-                if !missingSourceKeys.isEmpty {
+                if !missingSources.isEmpty {
                     delegate?.presentAlert(
                         title: NSLocalizedString("MISSING_SOURCES"),
-                        message: NSLocalizedString("MISSING_SOURCES_TEXT") + missingSourceKeys.map { "\n\($0)" }.joined()
+                        message: NSLocalizedString("MISSING_SOURCES_TEXT") + missingSources.map { "\n\($0)" }.joined()
                     )
                 }
             }
         }.value
-
-        await AdultContent.hide(announce: true)
 
         return backupError == nil
     }
@@ -709,8 +711,8 @@ extension BackupManager {
         }
     }
 
-    private func confirmExternalSourceRestore(keys: Set<String>) async -> Bool {
-        let message = NSLocalizedString("RESTORE_MISSING_SOURCES_TEXT") + keys.sorted().map { "\n\($0)" }.joined()
+    private func confirmExternalSourceRestore(names: [String]) async -> Bool {
+        let message = NSLocalizedString("RESTORE_MISSING_SOURCES_TEXT") + names.map { "\n\($0)" }.joined()
 
         return await withCheckedContinuation { continuation in
             Task { @MainActor in

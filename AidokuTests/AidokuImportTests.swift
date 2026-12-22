@@ -74,4 +74,14 @@ struct AidokuImportTests {
         let backup = try JSONDecoder().decode(Backup.self, from: Data(json.utf8))
         #expect(backup.externalSourceKeys == ["fr.example"])
     }
+
+    @Test func namesOnlyOrdinarySources() throws {
+        func manga(_ source: String, nsfw: Int) -> String {
+            #"{"id": "1", "sourceId": "\#(source)", "title": "t", "status": 0, "nsfw": \#(nsfw), "viewer": 0}"#
+        }
+        let json = #"{"date": 0, "manga": [\#(manga("test.plain", nsfw: 0)), \#(manga("test.adult", nsfw: 2))]}"#
+        let backup = try JSONDecoder().decode(Backup.self, from: Data(json.utf8))
+        // nothing tells what the last one holds
+        #expect(backup.presentable(["test.plain", "test.adult", "test.unknown"]) == ["test.plain"])
+    }
 }

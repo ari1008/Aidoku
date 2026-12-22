@@ -42,7 +42,7 @@ struct PaperLibraryView: View {
         NavigationView {
             List {
                 if let books {
-                    let rules = HiddenLibrary.load()
+                    let rules = HiddenLibrary.onScreen()
                     let visible = books.volumes.filter { $0.digital.map(rules.contains) != true }
                     let groups = Dictionary(grouping: visible, by: \.series)
                     ForEach(groups.keys.sorted(), id: \.self) { title in
@@ -139,7 +139,7 @@ private struct PaperEditor: View {
             }
             .task {
                 let db = CoreDataManager.shared
-                let rules = HiddenLibrary.load()
+                let rules = HiddenLibrary.onScreen()
                 options = db.getLibraryManga(context: db.context).compactMap { object in
                     guard let manga = object.manga, !rules.contains(manga.identifier) else { return nil }
                     return MangaInfo(id: manga.identifier, title: manga.title)

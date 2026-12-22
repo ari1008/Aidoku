@@ -61,12 +61,28 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         return view
     }()
 
+    private var uncovering: Task<Void, Never>?
+
+    /// Shows the app again. After a long absence, the screens first need the time to leave hidden series out.
+    private func uncover() {
+        guard uncovering == nil else { return }
+        guard HiddenMode.turnOffIfIdle() else {
+            contentHideView.removeFromSuperview()
+            return
+        }
+        uncovering = Task {
+            try? await Task.sleep(nanoseconds: NSEC_PER_SEC)
+            contentHideView.removeFromSuperview()
+            uncovering = nil
+        }
+    }
+
     func sceneWillEnterForeground(_ scene: UIScene) {
-        contentHideView.removeFromSuperview()
+        uncover()
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        contentHideView.removeFromSuperview()
+        uncover()
 
         Task {
             await YearInReviewManager.shared.generateIfAvailable()
@@ -82,18 +98,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
-        guard
-            let window,
-            AdultContent.revealed || window.rootViewController?.presentedViewController is PrivateNavigationController
-        else { return }
+        guard let window, HiddenMode.isOn else { return }
         contentHideView.frame = window.bounds
         window.addSubview(contentHideView)
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
-        if let root = window?.rootViewController, root.presentedViewController is PrivateNavigationController {
-            root.dismiss(animated: false)
-        }
         if AppSettings.general.incognitoMode.get() {
             (scene as? UIWindowScene)?.windows.first?.addSubview(contentHideView)
         }

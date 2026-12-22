@@ -533,7 +533,7 @@ extension AppDelegate {
 
                     if !pathComponents.isEmpty { // /sourceId/mangaId
                         let mangaKey = pathComponents[0].removingPercentEncoding ?? url.pathComponents[1]
-                        guard !HiddenLibrary.load().contains(.init(sourceKey: source.id, mangaKey: mangaKey)) else { return }
+                        guard !HiddenLibrary.onScreen().contains(.init(sourceKey: source.id, mangaKey: mangaKey)) else { return }
                         guard
                             let navigationController,
                             let manga = try? await source.getMangaUpdate(
@@ -660,7 +660,7 @@ extension AppDelegate {
                 let link = try await targetSource.handleDeepLink(url: finalUrl)
 
                 if let mangaId = link?.mangaKey {
-                    guard !HiddenLibrary.load().contains(.init(sourceKey: targetSource.id, mangaKey: mangaId)) else { return false }
+                    guard !HiddenLibrary.onScreen().contains(.init(sourceKey: targetSource.id, mangaKey: mangaId)) else { return false }
                     // open manga view and scroll to chapter if given
                     guard let manga = try? await targetSource.getMangaUpdate(
                         manga: AidokuRunner.Manga(

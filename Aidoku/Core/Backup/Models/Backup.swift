@@ -33,13 +33,29 @@ struct Backup: Codable, Hashable, Identifiable, Sendable {
         if let sources, !sources.isEmpty {
             return Set(sources.lazy.filter { $0.config == nil }.map(\.id))
         }
-        let builtIn = [
+        return Set((library ?? []).map(\.sourceId) + (history ?? []).map(\.sourceId)).filter(Self.isExternal)
+    }
+
+    /// Whether the source has to be installed, unlike those that come with the app.
+    static func isExternal(_ key: String) -> Bool {
+        ![
             LocalSourceRunner.sourceKey, PressSourceRunner.sourceKeyPrefix, KomgaSourceRunner.sourceKeyPrefix,
             KavitaSourceRunner.sourceKeyPrefix, SuwayomiSourceRunner.sourceKeyPrefix
-        ]
-        return Set((library ?? []).map(\.sourceId) + (history ?? []).map(\.sourceId)).filter { key in
-            !builtIn.contains { key == $0 || key.hasPrefix($0 + ".") }
-        }
+        ].contains { key == $0 || key.hasPrefix($0 + ".") }
+    }
+
+    /// Sources that a message can name without giving a hidden series away: all their series in the backup are ordinary.
+    func presentable(_ keys: Set<String>) -> [String] {
+        let rules = HiddenLibrary.load()
+        let series = Dictionary(grouping: manga ?? [], by: \.sourceId)
+        return keys.filter { key in
+            guard let series = series[key], !rules.sources.contains(key) else { return false }
+            return !series.contains {
+                $0.nsfw == 2
+                    || AdultContent.matches(rating: .safe, tags: $0.tags ?? [], source: nil)
+                    || rules.contains(.init(sourceKey: key, mangaKey: $0.id))
+            }
+        }.sorted()
     }
 
     static func load(from url: URL) -> Backup? {

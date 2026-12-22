@@ -255,16 +255,6 @@ extension Settings {
                 key: "History.lockHistoryTab",
                 title: NSLocalizedString("LOCK_HISTORY_TAB"),
                 value: .toggle(.init(authToDisable: true))
-            ),
-            .init(
-                key: AppSettings.library.hideAdult.key,
-                title: NSLocalizedString("HIDE_ADULT"),
-                value: .toggle(.init(authToDisable: true))
-            ),
-            .init(
-                key: "Library.hiddenSpace",
-                title: NSLocalizedString("HIDDEN_SPACE"),
-                value: .button(.init())
             )
         ]))),
         .init(

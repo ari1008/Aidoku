@@ -235,7 +235,8 @@ actor DownloadQueue {
     }
 
     func hasQueuedDownloads() -> Bool {
-        !queue.isEmpty
+        let rules = HiddenLibrary.onScreen()
+        return queue.values.contains { $0.contains { !rules.contains($0.mangaIdentifier) } }
     }
 
     func isRunning() async -> Bool {

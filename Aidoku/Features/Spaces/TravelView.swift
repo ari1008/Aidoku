@@ -18,7 +18,7 @@ struct TravelSeries: Identifiable {
     static func load() async -> [Self] {
         await CoreDataManager.shared.container.performBackgroundTask { context in
             let db = CoreDataManager.shared
-            let rules = HiddenLibrary.load()
+            let rules = HiddenLibrary.onScreen()
             return db.getLibraryManga(context: context).compactMap { item -> Self? in
                 guard let object = item.manga, !rules.contains(object.identifier) else { return nil }
                 let id = object.identifier
@@ -43,7 +43,7 @@ enum TravelPlan {
     static func prepare(_ items: [TravelSeries], limit: Int64) async throws {
         let manager = DownloadManager.shared
         for series in items {
-            guard !HiddenLibrary.load().contains(series.id) else { continue }
+            guard !HiddenLibrary.onScreen().contains(series.id) else { continue }
             for chapter in series.pending {
                 try Task.checkCancellation()
                 let id = series.identifier(chapter)

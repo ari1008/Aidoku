@@ -50,7 +50,7 @@ extension LibraryViewController {
         UIAction(title: NSLocalizedString("SPACE_HOME"), image: UIImage(systemName: "square.grid.2x2")) { [weak self] _ in
             let spaces = ReadingSpaces { item, chapter in
                 self?.dismiss(animated: true) {
-                    guard !HiddenLibrary.load().contains(item.id) else { return }
+                    guard !HiddenLibrary.onScreen().contains(item.id) else { return }
                     let controller = MangaViewController(
                         manga: item.manga, parent: self, chapterKey: chapter.key, openAction: .read
                     )
@@ -93,7 +93,7 @@ private struct ReadingJournal: View {
     }
 
     private var visible: [ReadingLog] {
-        let hidden = HiddenLibrary.load()
+        let hidden = HiddenLibrary.onScreen()
         return entries.filter { $0.series.map(hidden.contains) != true }
     }
 

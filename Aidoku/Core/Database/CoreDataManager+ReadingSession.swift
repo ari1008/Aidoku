@@ -41,6 +41,7 @@ extension CoreDataManager {
 
         let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "ReadingSession")
         fetchRequest.resultType = .dictionaryResultType
+        fetchRequest.predicate = HiddenLibrary.onScreen().visiblePredicate(prefix: "history.")
         fetchRequest.propertiesToFetch = ["endDate"]
         let results = try? context.fetch(fetchRequest)
         guard let results else { return (0, 0) }
@@ -97,6 +98,7 @@ extension CoreDataManager {
     func getBasicStats(context: NSManagedObjectContext) -> BasicStats {
         let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "ReadingSession")
         fetchRequest.resultType = .dictionaryResultType
+        fetchRequest.predicate = HiddenLibrary.onScreen().visiblePredicate(prefix: "history.")
         fetchRequest.propertiesToFetch = [
             "pagesRead", "startDate", "endDate",
             "history.sourceId",
@@ -166,6 +168,7 @@ extension CoreDataManager {
     func getChapterYearlyReadingData(context: NSManagedObjectContext) -> [YearlyMonthData] {
         let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "ReadingSession")
         fetchRequest.resultType = .dictionaryResultType
+        fetchRequest.predicate = HiddenLibrary.onScreen().visiblePredicate(prefix: "history.")
         fetchRequest.propertiesToFetch = [
             "endDate",
             "pagesRead",
@@ -264,7 +267,9 @@ extension CoreDataManager {
 
         let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "ReadingSession")
         fetchRequest.resultType = .dictionaryResultType
-        fetchRequest.predicate = NSPredicate(format: "endDate >= %@ AND endDate <= %@", startDate as NSDate, startOfTomorrow as NSDate)
+        let year = NSPredicate(format: "endDate >= %@ AND endDate <= %@", startDate as NSDate, startOfTomorrow as NSDate)
+        let visible = HiddenLibrary.onScreen().visiblePredicate(prefix: "history.")
+        fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [year, visible].compactMap { $0 })
         fetchRequest.propertiesToFetch = [
             "endDate",
             "history.sourceId",

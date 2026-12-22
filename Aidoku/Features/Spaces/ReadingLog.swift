@@ -39,7 +39,7 @@ struct ReadingLog: Codable, Identifiable {
             request.predicate = NSPredicate(
                 format: "completed == YES AND dateRead >= %@ AND dateRead < %@", interval.start as NSDate, interval.end as NSDate
             )
-            let hidden = HiddenLibrary.load()
+            let hidden = HiddenLibrary.onScreen()
             let types = SeriesTypes.load()
             let history = ((try? context.fetch(request)) ?? []).map { MangaIdentifier(sourceKey: $0.sourceId, mangaKey: $0.mangaId) }
             var result: [SeriesType: Int] = [:]

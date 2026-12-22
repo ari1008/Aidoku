@@ -944,8 +944,7 @@
 "AIDOKU_FAILED_%@" = "L’import a échoué. %@";
 
 "HIDE_ADULT" = "Masquer les séries adultes automatiquement";
-"HIDE_ADULT_NOTICE_%lld" = "%lld séries que leur source classe comme adultes sont masquées. Pour les voir et les lire, touchez l’œil en haut de la bibliothèque. Pour ne plus jamais les masquer, désactivez cette option dans Paramètres, Bibliothèque.";
-"HIDDEN_SPACE" = "Espace caché";
-"ADULT_TOGGLE" = "Afficher ou masquer les séries adultes";
-"ADULT_HIDDEN_%lld" = "%lld séries adultes sont masquées. Touchez l’œil en haut pour les afficher.";
+"HIDDEN_MODE_AFTER" = "L’éteindre automatiquement après";
+"HIDDEN_MODE_%lld_MIN" = "%lld min sans activité";
+"HIDDEN_MODE_OFF" = "Éteindre le mode caché";
 "SOURCE_MISSING_%@" = "Source non installée : %@";

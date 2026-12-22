@@ -1077,8 +1077,7 @@
 "AIDOKU_FAILED_%@" = "Import failed. %@";
 
 "HIDE_ADULT" = "Hide adult series automatically";
-"HIDE_ADULT_NOTICE_%lld" = "%lld series that their source describes as adult are hidden. To see and read them, tap the eye at the top of the library. To never hide them, turn this off in Settings, Library.";
-"HIDDEN_SPACE" = "Hidden space";
-"ADULT_TOGGLE" = "Show or hide adult series";
-"ADULT_HIDDEN_%lld" = "%lld adult series are hidden. Tap the eye at the top to show them.";
+"HIDDEN_MODE_AFTER" = "Turn off by itself after";
+"HIDDEN_MODE_%lld_MIN" = "%lld min without activity";
+"HIDDEN_MODE_OFF" = "Turn off hidden mode";
 "SOURCE_MISSING_%@" = "Source not installed: %@";

@@ -392,7 +392,7 @@ extension SearchViewController {
     }
 
     private func search(isbn: String) {
-        if let existing = PaperLibraryView.find(isbn), existing.digital.map(HiddenLibrary.load().contains) != true {
+        if let existing = PaperLibraryView.find(isbn), existing.digital.map(HiddenLibrary.onScreen().contains) != true {
             let alert = UIAlertController(title: NSLocalizedString("PAPER_DUPLICATE"), message: existing.series, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: NSLocalizedString("PAPER_LIBRARY"), style: .default) { [weak self] _ in
                 self?.showPaper(existing)

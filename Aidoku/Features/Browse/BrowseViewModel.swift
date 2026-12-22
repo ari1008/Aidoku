@@ -20,12 +20,16 @@ class BrowseViewModel {
 
     // stored sources when searching
     private var query: String?
+    // sources left out while the hidden mode is off
+    private(set) var hiddenSourceKeys: Set<String> = []
     private var storedUpdatesSources: [SourceInfo]?
     private var storedPinnedSources: [SourceInfo]?
     private var storedInstalledSources: [SourceInfo]?
 
     func loadInstalledSources() async {
-        let installedSources = await SourceManager.shared.getSourceInfos()
+        let allSources = await SourceManager.shared.getSourceInfos()
+        let installedSources = allSources.filter(HiddenMode.shows)
+        hiddenSourceKeys = Set(allSources.map(\.sourceId)).subtracting(installedSources.map(\.sourceId))
         if storedInstalledSources != nil {
             storedInstalledSources = installedSources
             search(query: query)
@@ -40,6 +44,7 @@ class BrowseViewModel {
 
         var pinnedSources: [SourceInfo] = []
         for sourceId in defaultPinnedSources {
+            guard !hiddenSourceKeys.contains(sourceId) else { continue }
             guard let source = installedSources.first(where: { $0.sourceId == sourceId }) else {
                 // remove sourceId from userdefault stored pinned list in cases such as uninstall.
                 defaultPinnedSources = defaultPinnedSources.filter({ $0 != sourceId })

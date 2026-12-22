@@ -30,11 +30,7 @@ class LibraryViewController: OldMangaCollectionViewController {
         action: nil,
         titleKey: "MORE_BARBUTTON"
     )
-    private lazy var adultBarButton = makeBarButton(
-        systemName: "eye.slash",
-        action: #selector(toggleAdult),
-        titleKey: "ADULT_TOGGLE"
-    )
+    private lazy var hiddenModeButton = makeHiddenModeButton()
     private lazy var mangaUpdatesButton = makeBarButton(
         systemName: "bell",
         action: #selector(openMangaUpdates),
@@ -81,10 +77,11 @@ class LibraryViewController: OldMangaCollectionViewController {
         super.init()
     }
 
-    private lazy var libraryPress = UILongPressGestureRecognizer(target: self, action: #selector(openPrivateLibrary))
+    private lazy var titlePress = TitlePress(target: self, action: #selector(turnOnHiddenMode))
 
     override func viewWillAppear(_ animated: Bool) {
-        navigationController?.navigationBar.addGestureRecognizer(libraryPress)
+        titlePress.controller = self
+        navigationController?.view.addGestureRecognizer(titlePress)
         super.viewWillAppear(animated)
         navigationController?.isToolbarHidden = true
     }
@@ -562,9 +559,8 @@ extension LibraryViewController {
             if viewModel.isCategoryLocked() {
                 items.append(lockBarButton)
             }
-            if !HiddenLibrary.load().adult.isEmpty {
-                adultBarButton.image = UIImage(systemName: AdultContent.revealed ? "eye" : "eye.slash")
-                items.append(adultBarButton)
+            if HiddenMode.isOn {
+                items.append(hiddenModeButton)
             }
             items.append(mangaUpdatesButton)
             navigationItem.rightBarButtonItems = items
@@ -636,14 +632,9 @@ extension LibraryViewController {
         emptyStackView.title = viewModel.currentCategory == nil
             ? NSLocalizedString("LIBRARY_EMPTY")
             : NSLocalizedString("CATEGORY_EMPTY")
-        let hidden = AdultContent.revealed ? 0 : HiddenLibrary.load().adult.count
-        emptyStackView.text = if !viewModel.actuallyEmpty {
-            NSLocalizedString("LIBRARY_ADJUST_FILTERS")
-        } else if hidden > 0 {
-            String(format: NSLocalizedString("ADULT_HIDDEN_%lld"), hidden)
-        } else {
-            NSLocalizedString("LIBRARY_ADD_CONTENT")
-        }
+        emptyStackView.text = viewModel.actuallyEmpty
+            ? NSLocalizedString("LIBRARY_ADD_CONTENT")
+            : NSLocalizedString("LIBRARY_ADJUST_FILTERS")
 
         navigationItem.searchController?.searchBar.placeholder = viewModel.currentCategory == nil
             ? NSLocalizedString("LIBRARY_SEARCH")
@@ -1453,7 +1444,7 @@ extension LibraryViewController {
                 ? .disabled
                 : UIMenuElement.Attributes()
 
-            if mangaInfo.count == 1 {
+            if mangaInfo.count == 1, HiddenMode.isOn {
                 actions.append(contentsOf: self.hideActions(for: manga.id))
             }
 

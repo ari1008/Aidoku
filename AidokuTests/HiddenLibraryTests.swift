@@ -41,4 +41,19 @@ struct HiddenLibraryTests {
         let old = try JSONDecoder().decode(HiddenLibrary.self, from: Data(#"{"sources": ["b"], "series": []}"#.utf8))
         #expect(old == HiddenLibrary(sources: ["b"]))
     }
+
+    @Test func predicateFollowsARelationship() throws {
+        let rules = HiddenLibrary(sources: ["b"], adult: [.init(sourceKey: "a", mangaKey: "1")])
+        let predicate = try #require(rules.visiblePredicate(prefix: "history."))
+        for (source, manga, visible) in [("a", "1", false), ("a", "2", true), ("b", "1", false)] {
+            #expect(predicate.evaluate(with: ["history": ["sourceId": source, "mangaId": manga]]) == visible)
+        }
+    }
+
+    @Test func hiddenModeEndsAfterInactivity() {
+        let minute = 60 * NSEC_PER_SEC
+        #expect(HiddenMode.remaining(since: minute, now: 3 * minute, minutes: 5) == 3 * minute)
+        #expect(HiddenMode.remaining(since: minute, now: 6 * minute, minutes: 5) == 0)
+        #expect(HiddenMode.remaining(since: minute, now: 0, minutes: 5) == 5 * minute)
+    }
 }
