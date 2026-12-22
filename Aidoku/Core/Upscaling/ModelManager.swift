@@ -73,7 +73,7 @@ actor ModelManager {
             try data.write(to: tempZipURL, options: .atomic)
 
             // unzip before removing an existing installation
-            try fm.unzipItem(at: tempZipURL, to: tempModelURL)
+            try fm.extractArchive(at: tempZipURL, to: tempModelURL)
             if fm.fileExists(atPath: fileURL.path) {
                 try fm.removeItem(at: fileURL)
             }

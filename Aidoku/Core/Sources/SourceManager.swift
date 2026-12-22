@@ -476,7 +476,7 @@ extension SourceManager {
             }
         }
         do {
-            try FileManager.default.unzipItem(at: fileUrl, to: temporaryDirectory)
+            try FileManager.default.extractArchive(at: fileUrl, to: temporaryDirectory)
         } catch {
             LogManager.logger.error("Failed to unarchive source package: \(error)")
             return nil
