@@ -31,7 +31,7 @@ enum BackupFolder {
             try copy(local, to: folder)
             defaults.set(Date.now.timeIntervalSince1970, forKey: statusKey)
         } catch {
-            defaults.set(-1.0, forKey: statusKey)
+            defaults.set(Double(-1), forKey: statusKey)
         }
     }
 

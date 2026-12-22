@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct BackupFolderSection: View {
     @AppStorage(BackupFolder.nameKey) private var name = ""
-    @AppStorage(BackupFolder.statusKey) private var timestamp = 0.0
+    @AppStorage(BackupFolder.statusKey) private var timestamp: Double = 0
     @State private var choosing = false
     @State private var failed = false
 
