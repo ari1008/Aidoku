@@ -782,3 +782,12 @@
 "MONTHLY" = "mensuel(s)";
 "DISPLAY_MODE" = "Mode d'affichage";
 "REMOVE_WORD" = "Retirer le mot";
+
+// Barcode scanner
+"SCAN_BARCODE" = "Scanner un code-barres";
+"SCAN_BARCODE_TEXT" = "Vise le code-barres au dos du livre";
+"CAMERA_UNAVAILABLE_TEXT" = "La caméra est indisponible. Vérifie qu’Aidoku y a accès dans Réglages.";
+"BOOK_NOT_FOUND" = "Livre introuvable";
+"BOOK_NOT_FOUND_TEXT_%@" = "Aucun titre trouvé pour l’ISBN %@. Essaie de le chercher par son nom.";
+"CHOOSE_TITLE" = "Choisir un titre";
+"CHOOSE_TITLE_TEXT" = "Selon leur langue, les sources peuvent utiliser un titre différent.";
