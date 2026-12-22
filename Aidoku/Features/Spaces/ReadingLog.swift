@@ -13,13 +13,18 @@ struct ReadingLog: Codable, Identifiable {
     static func csv(_ rows: [Self]) -> String {
         let formatter = ISO8601DateFormatter()
         let lines = rows.map { row in
-            var title = row.title.replacingOccurrences(of: "\"", with: "\"\"")
-            if let first = title.trimmingCharacters(in: .whitespacesAndNewlines).first, "=+-@".contains(first) {
-                title = "'" + title
-            }
-            return "\"\(title)\",\(row.type.rawValue),\(row.number),\(formatter.string(from: row.date)),\(row.paper)"
+            "\(csvText(row.title)),\(row.type.rawValue),\(row.number),\(formatter.string(from: row.date)),\(row.paper)"
         }
         return (["title,type,number,date,paper"] + lines).joined(separator: "\r\n")
+    }
+
+    /// Quoted text that spreadsheets do not run as a formula.
+    static func csvText(_ text: String) -> String {
+        var text = text.replacingOccurrences(of: "\"", with: "\"\"")
+        if let first = text.trimmingCharacters(in: .whitespacesAndNewlines).first, "=+-@".contains(first) {
+            text = "'" + text
+        }
+        return "\"\(text)\""
     }
 
     static func interval(of year: Int, calendar: Calendar = .current) -> DateInterval? {

@@ -98,6 +98,7 @@ private struct ReadingJournal: View {
 
     var body: some View {
         Form {
+            NavigationLink("LOCAL_TRACKING", destination: LocalTrackingView())
             Section("SPACE_LOG") {
                 TextField("PAPER_SERIES", text: $title)
                 Picker("SERIES_TYPE", selection: $type) {

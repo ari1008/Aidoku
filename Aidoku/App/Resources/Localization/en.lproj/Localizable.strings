@@ -1041,3 +1041,7 @@
 
 "METRON_LOGIN_TEXT" = "Paste the API token created on your metron.cloud account page. It stays in this device's Keychain.";
 "METRON_LOGIN_FAILED" = "Metron did not accept this token, or could not be reached.";
+
+"LOCAL_TRACKING" = "On-device tracking";
+"LOCAL_TRACKING_EMPTY" = "Series marked as comics or Franco-Belgian comics are tracked here once they are in the library.";
+"LOCAL_VOLUME %lld" = "Vol. %lld";

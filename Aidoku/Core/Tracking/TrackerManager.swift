@@ -32,9 +32,11 @@ actor TrackerManager {
     static let bangumi = BangumiTracker()
     /// An instance of the Metron tracker, for comics.
     static let metron = MetronTracker()
+    /// Tracking on the device, for series without a public service.
+    static let local = LocalTracker()
 
     /// An array of the available trackers.
-    static let trackers: [Tracker] = [komga, kavita, suwayomi, anilist, myanimelist, mangabaka, shikimori, bangumi, metron]
+    static let trackers: [Tracker] = [komga, kavita, suwayomi, anilist, myanimelist, mangabaka, shikimori, bangumi, metron, local]
 
     /// A boolean indicating if there is a tracker that is currently logged in.
     static var hasAvailableTrackers: Bool {
@@ -366,7 +368,8 @@ actor TrackerManager {
         manga: AidokuRunner.Manga,
         chapters: [AidokuRunner.Chapter]? = nil
     ) async {
-        guard !HiddenLibrary.load().contains(manga.identifier) else { return }
+        // the local tracker follows the history and has nothing to add to it
+        guard !HiddenLibrary.load().contains(manga.identifier), !(tracker is LocalTracker) else { return }
         if tracker is PageTracker {
             await syncPageTrackerHistory(
                 tracker: tracker,
