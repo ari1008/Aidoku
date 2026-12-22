@@ -915,3 +915,12 @@
 "HOURS_TOTAL" = "hours total";
 "MINUTES_PER_DAY" = "minutes per day";
 "PERFECT" = "Perfect";
+
+// Barcode scanner
+"SCAN_BARCODE" = "Scan Barcode";
+"SCAN_BARCODE_TEXT" = "Point the camera at the barcode on the back of the book";
+"CAMERA_UNAVAILABLE_TEXT" = "The camera is unavailable. Check that Aidoku can use it in Settings.";
+"BOOK_NOT_FOUND" = "Book Not Found";
+"BOOK_NOT_FOUND_TEXT_%@" = "No title was found for ISBN %@. Try searching for it by name.";
+"CHOOSE_TITLE" = "Choose a Title";
+"CHOOSE_TITLE_TEXT" = "Sources may use a different title depending on their language.";

@@ -168,6 +168,15 @@ class SearchViewController: UIViewController {
             navigationItem.preferredSearchBarPlacement = .stacked
         }
 
+        let scanButton = UIBarButtonItem(
+            image: UIImage(systemName: "barcode.viewfinder"),
+            primaryAction: UIAction { [weak self] _ in
+                self?.showBarcodeScanner()
+            }
+        )
+        scanButton.accessibilityLabel = NSLocalizedString("SCAN_BARCODE")
+        navigationItem.rightBarButtonItem = scanButton
+
         searchController.hidesNavigationBarDuringPresentation = true
         searchController.searchBar.delegate = self
 
@@ -349,6 +358,50 @@ class SearchViewController: UIViewController {
             let sourceController = NewSourceViewController(source: result.source, onlySearch: true, searchQuery: searchText)
             navigationController?.pushViewController(sourceController, animated: true)
         }
+    }
+}
+
+// MARK: Barcode Scanning
+extension SearchViewController {
+    private func showBarcodeScanner() {
+        let scanner = BarcodeScannerViewController { [weak self] isbn in
+            self?.search(isbn: isbn)
+        }
+        let scannerNavigationController = UINavigationController(rootViewController: scanner)
+        scannerNavigationController.modalPresentationStyle = .fullScreen
+        present(scannerNavigationController, animated: true)
+    }
+
+    private func search(isbn: String) {
+        let appDelegate = UIApplication.shared.appDelegate
+        appDelegate?.showLoadingIndicator {
+            Task { @MainActor in
+                let titles = await BookLookup.seriesTitles(isbn: isbn)
+                await appDelegate?.hideLoadingIndicator()
+                self.showTitles(titles, isbn: isbn)
+            }
+        }
+    }
+
+    private func showTitles(_ titles: [String], isbn: String) {
+        if titles.count == 1 {
+            search(for: titles[0])
+            return
+        }
+        let alert = UIAlertController(
+            title: NSLocalizedString(titles.isEmpty ? "BOOK_NOT_FOUND" : "CHOOSE_TITLE"),
+            message: titles.isEmpty
+                ? String(format: NSLocalizedString("BOOK_NOT_FOUND_TEXT_%@"), isbn)
+                : NSLocalizedString("CHOOSE_TITLE_TEXT"),
+            preferredStyle: .alert
+        )
+        for title in titles {
+            alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
+                self?.search(for: title)
+            })
+        }
+        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+        present(alert, animated: true)
     }
 }
 
