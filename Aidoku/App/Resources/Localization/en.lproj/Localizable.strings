@@ -1004,6 +1004,19 @@
 "CLIP_QUOTE" = "Excerpt";
 "CLIP_NOTE" = "Notes";
 "CLIP_EXPORT" = "Export Markdown";
+"CLIPS" = "Excerpts";
+"CLIPS_EMPTY" = "Nothing kept yet. In the reader, touch and hold a page, then choose Keep an excerpt. In a book or an article, select a passage and tap the highlighter.";
+"CLIP_KEEP" = "Keep an excerpt";
+"CLIP_DRAW" = "The whole page is kept. Drag to choose a part of it.";
+"CLIP_DRAW_OR_PANEL" = "The whole page is kept. Tap a panel, or drag to choose a part.";
+"CLIP_OPEN" = "Go back to this place";
+"CLIP_MISSING" = "This chapter is no longer available from its source.";
+"CLIP_REMINDER" = "Reminder";
+"CLIP_REMINDER_DAY" = "Day";
+"CLIP_REMINDER_TIME" = "Time";
+"CLIP_REMINDER_TEXT" = "A notification brings back one of your excerpts. Those of hidden series never appear in it.";
+"CLIP_REMINDER_REFUSED" = "Notifications are off for Liseron. Turn them on in the Settings app.";
+"CLIP_REMINDER_BODY" = "An excerpt you kept";
 
 "EPUB_IMPORT" = "Import EPUB";
 "EPUB_OPEN" = "Read book";

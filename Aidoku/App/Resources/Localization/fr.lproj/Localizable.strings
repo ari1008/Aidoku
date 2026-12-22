@@ -871,6 +871,19 @@
 "CLIP_QUOTE" = "Extrait";
 "CLIP_NOTE" = "Notes";
 "CLIP_EXPORT" = "Exporter en Markdown";
+"CLIPS" = "Extraits";
+"CLIPS_EMPTY" = "Rien de gardé pour l’instant. Dans le lecteur, restez appuyé sur une page puis choisissez Garder un extrait. Dans un livre ou un article, sélectionnez un passage et touchez le surligneur.";
+"CLIP_KEEP" = "Garder un extrait";
+"CLIP_DRAW" = "Toute la page est gardée. Tracez un cadre pour n’en garder qu’une partie.";
+"CLIP_DRAW_OR_PANEL" = "Toute la page est gardée. Touchez une case, ou tracez un cadre.";
+"CLIP_OPEN" = "Revenir à cet endroit";
+"CLIP_MISSING" = "Ce chapitre n’est plus disponible dans sa source.";
+"CLIP_REMINDER" = "Rappel";
+"CLIP_REMINDER_DAY" = "Jour";
+"CLIP_REMINDER_TIME" = "Heure";
+"CLIP_REMINDER_TEXT" = "Une notification ressort un de vos extraits. Ceux des séries cachées n’y apparaissent jamais.";
+"CLIP_REMINDER_REFUSED" = "Les notifications de Liseron sont coupées. Activez-les dans l’app Réglages.";
+"CLIP_REMINDER_BODY" = "Un extrait que vous avez gardé";
 
 "EPUB_IMPORT" = "Importer un EPUB";
 "EPUB_OPEN" = "Lire le livre";

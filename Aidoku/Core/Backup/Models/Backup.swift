@@ -23,6 +23,8 @@ struct Backup: Codable, Hashable, Identifiable, Sendable {
     var sourceLists: [String]?
     var settings: [String: JSONAnyValue]?
     var hiddenLibrary: HiddenLibrary?
+    /// Images of the excerpts, which are themselves among the settings.
+    var clipImages: [String: Data]?
     var date: Date
     var name: String?
     var automatic: Bool?

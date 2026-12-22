@@ -869,7 +869,9 @@ extension AppDelegate: @MainActor UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        if
+        if let clip = userInfo[ClipReminder.clipInfoKey] as? String {
+            Task { @MainActor in self.openClip(clip) }
+        } else if
             let sourceId = userInfo[NotificationManager.sourceIdInfoKey] as? String,
             let mangaId = userInfo[NotificationManager.mangaIdInfoKey] as? String,
             let encodedSource = sourceId.addingPercentEncoding(withAllowedCharacters: .urlHostAllowed),

@@ -191,6 +191,7 @@ actor BackupManager {
                 sourceLists: sourceLists,
                 settings: settings,
                 hiddenLibrary: options.libraryEntries ? HiddenLibrary.load() : nil,
+                clipImages: options.settings ? ClipStore.exportImages() : nil,
                 date: Date.now,
                 name: name.isEmpty ? nil : name,
                 automatic: options.automatic,
@@ -589,6 +590,7 @@ extension BackupManager {
 
         // Restore application and currently installed source settings as part of the initial restore.
         await restoreSettings(from: backup)
+        if let images = backup.clipImages { ClipStore.importImages(images) }
 
         await Task { @MainActor in
             await UIApplication.shared.appDelegate?.hideLoadingIndicator()
@@ -639,6 +641,7 @@ extension BackupManager {
 
         // before anything shows the restored series
         await AdultContent.hide()
+        await ClipReminder.reschedule()
 
         NotificationCenter.default.post(name: .updateHistory, object: nil)
         NotificationCenter.default.post(name: .updateTrackers, object: nil)

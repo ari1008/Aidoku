@@ -139,14 +139,15 @@ private struct ArticleView: View {
     @State private var page: String?
     @State private var loading = false
     @State private var failed = false
-    @State private var notes = false
+    @State private var quote: Quote?
+    @State private var selection = ""
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(article.item.title).font(.title2.bold())
                 Text(article.date, style: .date).font(.caption).foregroundColor(.secondary)
-                Text(page ?? article.text).lineSpacing(5).textSelection(.enabled)
+                SelectableText(text: page ?? article.text, selection: $selection)
                 if loading {
                     ProgressView()
                 } else if page == nil, article.page == nil {
@@ -165,9 +166,9 @@ private struct ArticleView: View {
             .frame(maxWidth: 700, alignment: .leading)
             .padding()
         }
-        .toolbar { Button { notes = true } label: { Image(systemName: "highlighter") } }
-        .sheet(isPresented: $notes) {
-            NavigationView { Notebook(reference: article.id, title: article.item.title) }.navigationViewStyle(.stack)
+        .toolbar { Button { quote = Quote(text: selection) } label: { Image(systemName: "highlighter") } }
+        .sheet(item: $quote) { quote in
+            NavigationView { Notebook(reference: article.id, title: article.item.title, excerpt: quote.text) }.navigationViewStyle(.stack)
         }
         .onAppear { store.library.open(article.id) }
     }

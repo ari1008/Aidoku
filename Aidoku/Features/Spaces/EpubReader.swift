@@ -68,14 +68,15 @@ private final class SpeechState: ObservableObject, PublicationSpeechSynthesizerD
 
 struct EpubReader: View {
     let book: ShelfEntry
+    /// Opens there instead of the saved position, which then stays as it is.
+    var start: String?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @State private var reader: EPUBNavigatorViewController?
     @State private var voice: PublicationSpeechSynthesizer?
     @StateObject private var speech = SpeechState()
     @State private var removing: String?
-    @State private var notes = false
-    @State private var selection = ""
+    @State private var quote: Quote?
     @State private var failed = false
     @AppStorage("Library.epubSize") private var scale: Double = 1
     @AppStorage("Library.epubDark") private var dark = false
@@ -140,22 +141,22 @@ struct EpubReader: View {
         }
         .onChange(of: phase) { if $0 != .active { savePosition() } }
         .onDisappear { voice?.stop(); savePosition() }
-        .sheet(isPresented: $notes) {
-            NavigationView { Notebook(reference: book.id.uuidString, title: book.title, excerpt: selection) }
+        .sheet(item: $quote) { quote in
+            NavigationView { Notebook(reference: book.id.uuidString, title: book.title, excerpt: quote.text, locator: quote.locator) }
                 .navigationViewStyle(.stack)
         }
     }
 
     private func savePosition() {
-        if let location = reader?.currentLocation {
+        if start == nil, let location = reader?.currentLocation {
             UserDefaults.standard.set(location.description, forKey: key)
         }
     }
 
     private func annotate() {
-        selection = ""
+        var quote = Quote()
         if let locator = reader?.currentSelection?.locator {
-            selection = locator.text.highlight ?? ""
+            quote = Quote(text: locator.text.highlight ?? "", locator: locator.description)
             let defaults = UserDefaults.standard
             var saved = defaults.stringArray(forKey: key + ".marks") ?? []
             if !saved.contains(locator.description) { saved.append(locator.description) }
@@ -163,7 +164,7 @@ struct EpubReader: View {
             reader?.clearSelection()
             if let reader { restoreMarks(reader) }
         }
-        notes = true
+        self.quote = quote
     }
 
     private func remove(_ mark: String) {
@@ -193,7 +194,7 @@ struct EpubReader: View {
             let asset = try await retriever.retrieve(url: url).get()
             let publication = try await opener.open(asset: asset, allowUserInteraction: false).get()
             guard !publication.isRestricted, publication.conforms(to: .epub) else { throw URLError(.cannotDecodeContentData) }
-            let saved = UserDefaults.standard.string(forKey: key).flatMap { try? Locator(legacyJSONString: $0) }
+            let saved = (start ?? UserDefaults.standard.string(forKey: key)).flatMap { try? Locator(legacyJSONString: $0) }
             let navigator = try EPUBNavigatorViewController(
                 publication: publication, initialLocation: saved, config: .init(preferences: preferences)
             )

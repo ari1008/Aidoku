@@ -510,7 +510,21 @@ extension ReaderWebtoonViewController: UIContextMenuInteractionDelegate {
                 }
             }
 
-            return UIMenu(title: "", children: [shareAction, saveToPhotosAction, reloadAction])
+            let focus = interaction.location(in: node.imageNode.view).y / max(node.imageNode.view.bounds.height, 1)
+            let keepAction = UIAction(
+                title: NSLocalizedString("CLIP_KEEP"),
+                image: UIImage(systemName: "quote.bubble")
+            ) { _ in
+                let page = node.page
+                let number = self.pages[indexPath.section].prefix(indexPath.item + 1).filter { $0.type == .imagePage }.count
+                let clip = Clip(
+                    manga: self.viewModel.manga, chapter: self.chapters.first { $0.key == page.chapterId },
+                    chapterKey: page.chapterId, page: max(1, number)
+                )
+                self.keepExcerpt(of: image, clip: clip, focus: focus)
+            }
+
+            return UIMenu(title: "", children: [shareAction, saveToPhotosAction, reloadAction, keepAction])
         })
     }
 

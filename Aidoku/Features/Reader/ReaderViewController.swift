@@ -42,6 +42,8 @@ class ReaderViewController: BaseObservingViewController {
         }
     }
     private var forceStartPage: Int?
+    /// Opened to look at an excerpt: the reading position in this chapter stays as it was.
+    var quotedChapter: String?
     private var currentPage = 1
     private var currentPosition: Double?
     private var sessionReadPages: Set<Int> = []
@@ -512,6 +514,7 @@ extension ReaderViewController {
 
         guard
             !AppSettings.general.incognitoMode.get(),
+            (chapter ?? self.chapter).key != quotedChapter,
             effectiveTotalPages > 0 // ensure chapter pages are loaded
         else {
             return

@@ -1329,7 +1329,25 @@ extension ReaderPagedViewController: UIContextMenuInteractionDelegate {
                 }
             }
 
-            var actions = [shareAction, saveToPhotosAction, reloadAction]
+            let keepAction = UIAction(
+                title: NSLocalizedString("CLIP_KEEP"),
+                image: UIImage(systemName: "quote.bubble")
+            ) { _ in
+                guard
+                    let image = pageView.image,
+                    let index = self.pageViewControllers.firstIndex(where: { $0.pageView?.imageView == pageView }),
+                    let page = self.pageViewControllers[index].page
+                else { return }
+                // the first or last page of a neighboring chapter can show as well
+                let number = page.chapterId == self.chapter?.key
+                    ? self.pageIndex(from: index)
+                    : (self.viewModel.preloadedPages.firstIndex(of: page) ?? 0) + 1
+                let chapter = [self.chapter, self.viewModel.preloadedChapter].compactMap { $0 }.first { $0.key == page.chapterId }
+                let clip = Clip(manga: self.viewModel.manga, chapter: chapter, chapterKey: page.chapterId, page: number)
+                self.keepExcerpt(of: image, clip: clip, focus: location.y / max(pageView.bounds.height, 1))
+            }
+
+            var actions = [shareAction, saveToPhotosAction, reloadAction, keepAction]
 
             if self.usesDoublePages {
                 for (index, pageViewController) in self.pageViewControllers.enumerated() {

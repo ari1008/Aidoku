@@ -16,28 +16,24 @@ struct ShelfEntry: Codable, Identifiable, Equatable {
     }
 }
 
-struct Clip: Codable, Identifiable {
-    var id = UUID()
-    let reference: String
-    let title: String
-    let excerpt: String
-    let comment: String
-
-    var markdown: String {
-        let quoted = excerpt.components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
-        return "## \(title)\n\n\(quoted)\n\n\(comment)\n"
-    }
+/// What is selected when the notes open.
+struct Quote: Identifiable {
+    let id = UUID()
+    var text = ""
+    var locator: String?
 }
 
 struct Notebook: View {
     let reference: String
     let title: String
     @State var excerpt = ""
+    /// Position of the excerpt in a book.
+    var locator: String?
     @State private var comment = ""
-    @AppStorage("Library.clips.v3") private var data = Data()
+    @AppStorage(ClipStore.key) private var data = Data()
     @State private var exporting = false
     @State private var error = false
-    private var clips: [Clip] { (try? JSONDecoder().decode([Clip].self, from: data)) ?? [] }
+    private var clips: [Clip] { ClipStore.decode(data) }
     private var selected: [Clip] { clips.filter { $0.reference == reference } }
 
     var body: some View {
@@ -45,8 +41,9 @@ struct Notebook: View {
             Section("CLIP_QUOTE") { TextEditor(text: $excerpt).frame(minHeight: 90) }
             Section("CLIP_NOTE") { TextEditor(text: $comment).frame(minHeight: 90) }
             Button("SAVE") {
-                let clip = Clip(reference: reference, title: title, excerpt: excerpt, comment: comment)
-                store([clip] + clips)
+                var clip = Clip(reference: reference, title: title, excerpt: excerpt, comment: comment)
+                if !excerpt.isEmpty { clip.locator = locator }
+                attempt { try ClipStore.add(clip) }
                 excerpt = ""
                 comment = ""
             }.disabled(excerpt.isEmpty && comment.isEmpty)
@@ -56,7 +53,7 @@ struct Notebook: View {
                     Text(clip.comment)
                 }
                 .swipeActions {
-                    Button(role: .destructive) { store(clips.filter { $0.id != clip.id }) } label: { Image(systemName: "trash") }
+                    Button(role: .destructive) { attempt { try ClipStore.remove(clip) } } label: { Image(systemName: "trash") }
                 }
             }
             Button("CLIP_EXPORT") { exporting = true }.disabled(selected.isEmpty)
@@ -71,9 +68,8 @@ struct Notebook: View {
         .alert("SPACE_FAILED", isPresented: $error) { Button("OK") {} }
     }
 
-    private func store(_ items: [Clip]) {
-        guard let output = try? JSONEncoder().encode(items) else { error = true; return }
-        data = output
+    private func attempt(_ change: () throws -> Void) {
+        do { try change() } catch { self.error = true }
     }
 }
 
@@ -130,6 +126,10 @@ struct Bookshelf: View {
         }
         .navigationTitle("SPACE_BOOKS")
         .alert("SPACE_FAILED", isPresented: $error) { Button("OK") {} }
+    }
+
+    static func load() -> [ShelfEntry] {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([ShelfEntry].self, from: $0) } ?? []
     }
 
     /// Adds a book from outside the view, such as an import running in the background.

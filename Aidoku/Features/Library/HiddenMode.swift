@@ -267,6 +267,7 @@ extension HiddenLibrary {
                 return request.identifier
             }
             center.removeDeliveredNotifications(withIdentifiers: ids)
+            ClipReminder.reschedule()
         }
     }
 }
