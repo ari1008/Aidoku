@@ -163,7 +163,13 @@ class ReaderViewController: BaseObservingViewController {
         self.chapter = chapter
         self.chapterList = manga.chapters ?? []
         self.chaptersToMark = [chapter]
-        self.defaultReadingMode = switch manga.viewer {
+        let viewer: AidokuRunner.Viewer = switch SeriesTypes.load().override(for: manga.identifier) {
+            case .manga: .rightToLeft
+            case .webtoon: .webtoon
+            case .comic, .bandeDessinee: .leftToRight
+            default: manga.viewer
+        }
+        self.defaultReadingMode = switch viewer {
             case .rightToLeft: .rtl
             case .leftToRight: .ltr
             case .vertical: .vertical
