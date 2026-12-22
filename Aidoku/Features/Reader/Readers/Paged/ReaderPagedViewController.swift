@@ -848,8 +848,17 @@ extension ReaderPagedViewController {
 
 // MARK: - Reader Delegate
 extension ReaderPagedViewController: ReaderReaderDelegate {
+    /// In panel view, moves inside the page before turning it. Double pages are turned as usual.
+    private func stepPanel(forward: Bool) -> Bool {
+        guard
+            UserDefaults.standard.bool(forKey: "Reader.panelView"),
+            let page = pageViewController.viewControllers?.first as? ReaderPageViewController
+        else { return false }
+        return page.stepPanel(forward: forward, rightToLeft: readingMode == .rtl)
+    }
+
     func moveLeft() {
-        guard !isTransitioning else { return }
+        guard !isTransitioning, !stepPanel(forward: readingMode == .rtl) else { return }
         if
             let currentViewController = pageViewController.viewControllers?.first,
             let targetViewController = pageViewController(pageViewController, viewControllerBefore: currentViewController)
@@ -872,7 +881,7 @@ extension ReaderPagedViewController: ReaderReaderDelegate {
     }
 
     func moveRight() {
-        guard !isTransitioning else { return }
+        guard !isTransitioning, !stepPanel(forward: readingMode != .rtl) else { return }
         if
             let currentViewController = pageViewController.viewControllers?.last,
             let targetViewController = pageViewController(pageViewController, viewControllerAfter: currentViewController)

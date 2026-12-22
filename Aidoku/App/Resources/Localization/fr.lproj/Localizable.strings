@@ -900,3 +900,6 @@
 "FOLDER_IMPORTED" = "Importés";
 "FOLDER_WAITING" = "En téléchargement depuis iCloud";
 "FOLDER_FAILED" = "Non importés";
+
+"PANEL_VIEW" = "Case par case";
+"PANEL_VIEW_TEXT" = "En mode page, un appui zoome sur chaque case avant de tourner la page.";
