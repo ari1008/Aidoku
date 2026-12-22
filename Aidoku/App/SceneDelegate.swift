@@ -82,7 +82,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
-        guard let window, window.rootViewController?.presentedViewController is PrivateNavigationController else { return }
+        guard
+            let window,
+            AdultContent.revealed || window.rootViewController?.presentedViewController is PrivateNavigationController
+        else { return }
         contentHideView.frame = window.bounds
         window.addSubview(contentHideView)
     }

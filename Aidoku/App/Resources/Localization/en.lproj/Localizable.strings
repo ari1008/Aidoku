@@ -1059,7 +1059,7 @@
 
 "AIDOKU_IMPORT" = "Import from Aidoku";
 "AIDOKU_STEP_BACKUP" = "1. In Aidoku, open Settings, then Backups, and create a backup.";
-"AIDOKU_STEP_FOLDER" = "2. Here, choose the Aidoku folder, in “On My iPad” or “On My iPhone”.";
+"AIDOKU_STEP_FOLDER" = "2. Here, choose the Aidoku folder: in “On My iPad” or “On My iPhone”, open Aidoku, check that you see Backups, then tap Open.";
 "AIDOKU_CHOOSE" = "Choose the Aidoku folder";
 "AIDOKU_INFO" = "Library, history, source lists and settings come from the backup. Downloaded chapters and local files are copied. Nothing changes in Aidoku. The copy needs as much free space as the downloads.";
 "AIDOKU_FILES %lld" = "Files copied: %lld";
@@ -1067,7 +1067,18 @@
 "AIDOKU_RESTORE" = "Restore this backup";
 "AIDOKU_RESTORE_WARNING" = "The library and history in Liseron are replaced by those of the backup. Books and press stay as they are.";
 "AIDOKU_NO_BACKUP" = "No backup in this folder. Create one in Aidoku, then choose the folder again.";
-"AIDOKU_FAILED" = "Import failed. Check that you chose the Aidoku folder and that there is enough free space.";
+"AIDOKU_CHOOSE_FILE" = "Or choose only a backup file";
+"AIDOKU_SKIPPED %lld" = "Files that could not be copied: %lld.";
+"AIDOKU_OWN_FOLDER" = "This is Liseron’s own folder. Choose Aidoku’s.";
+"AIDOKU_WRONG_FOLDER_%@" = "“%@” holds no backup or download from Aidoku. Open the Aidoku folder until you see Backups, then tap Open.";
+"AIDOKU_UNREADABLE_%@_%@" = "iOS did not let Liseron read “%1$@”: %2$@. Choose only a backup file instead.";
+"AIDOKU_WRONG_FILE_%@" = "“%@” is not a readable Aidoku backup.";
+"AIDOKU_RESTORE_FAILED" = "The backup was read, but could not be restored.";
+"AIDOKU_FAILED_%@" = "Import failed. %@";
 
 "HIDE_ADULT" = "Hide adult series automatically";
-"HIDE_ADULT_NOTICE" = "Series that their source describes as adult were moved to the hidden space. Press and hold the Library title to find them. To bring one back for good, swipe it there. This can be turned off in Settings, under Library.";
+"HIDE_ADULT_NOTICE_%lld" = "%lld series that their source describes as adult are hidden. To see and read them, tap the eye at the top of the library. To never hide them, turn this off in Settings, Library.";
+"HIDDEN_SPACE" = "Hidden space";
+"ADULT_TOGGLE" = "Show or hide adult series";
+"ADULT_HIDDEN_%lld" = "%lld adult series are hidden. Tap the eye at the top to show them.";
+"SOURCE_MISSING_%@" = "Source not installed: %@";

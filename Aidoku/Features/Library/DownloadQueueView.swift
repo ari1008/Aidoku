@@ -166,7 +166,7 @@ struct DownloadQueueView: View {
                 isPaused = await DownloadManager.shared.isQueuePaused()
                 let globalQueue = await DownloadManager.shared.getDownloadQueue()
                 var queue: [(String, [Download])] = []
-                let rules = HiddenLibrary.load()
+                let rules = HiddenLibrary.onScreen()
                 for queueObject in globalQueue {
                     let visible = queueObject.value.filter { !rules.contains($0.chapterIdentifier.mangaIdentifier) }
                     if !visible.isEmpty { queue.append((queueObject.key, visible)) }
@@ -190,7 +190,7 @@ struct DownloadQueueView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: .downloadsQueued)) { output in
                 guard let downloads = output.object as? [Download] else { return }
-                let rules = HiddenLibrary.load()
+                let rules = HiddenLibrary.onScreen()
                 for download in downloads where !rules.contains(download.chapterIdentifier.mangaIdentifier) {
                     let index = queue.firstIndex(where: { $0.sourceId == download.chapterIdentifier.sourceKey })
                     var downloads = index != nil ? self.queue[index!].downloads : []

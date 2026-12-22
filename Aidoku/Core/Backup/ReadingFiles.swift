@@ -46,7 +46,9 @@ actor ReadingFiles {
         try checkDirectory(url)
     }
 
-    static func copyMissing(from source: URL, to destination: URL, depth: Int = 0) throws -> Int {
+    /// - Parameter skip: Receives the error of each item that cannot be copied, and the copy goes on.
+    ///   Without it, the first error ends the copy. A full disk always does.
+    static func copyMissing(from source: URL, to destination: URL, depth: Int = 0, skip: ((Error) -> Void)? = nil) throws -> Int {
         guard depth < 32 else { throw CocoaError(.fileReadInvalidFileName) }
         try checkDirectory(source)
         try ensureDirectory(destination)
@@ -58,14 +60,19 @@ actor ReadingFiles {
             try Task.checkCancellation()
             let name = item.lastPathComponent
             guard !name.hasPrefix(".tmp_"), name != ".DS_Store" else { continue }
-            let values = try item.resourceValues(forKeys: keys)
-            guard values.isSymbolicLink == false else { continue }
-            let target = destination.appendingPathComponent(name, isDirectory: values.isDirectory == true)
-            if values.isDirectory == true {
-                count += try copyMissing(from: item, to: target, depth: depth + 1)
-            } else if values.isRegularFile == true, !manager.fileExists(atPath: target.path) {
-                try copyFile(item, to: target)
-                count += 1
+            do {
+                let values = try item.resourceValues(forKeys: keys)
+                guard values.isSymbolicLink == false else { continue }
+                let target = destination.appendingPathComponent(name, isDirectory: values.isDirectory == true)
+                if values.isDirectory == true {
+                    count += try copyMissing(from: item, to: target, depth: depth + 1, skip: skip)
+                } else if values.isRegularFile == true, !manager.fileExists(atPath: target.path) {
+                    try copyFile(item, to: target)
+                    count += 1
+                }
+            } catch {
+                guard let skip, !(error is CancellationError), (error as? CocoaError)?.code != .fileWriteOutOfSpace else { throw error }
+                skip(error)
             }
         }
         return count

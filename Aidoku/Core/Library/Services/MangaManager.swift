@@ -546,7 +546,7 @@ extension MangaManager {
 
         // fetch all library items from db
         let allManga = await CoreDataManager.shared.container.performBackgroundTask { context in
-            let rules = HiddenLibrary.load()
+            let rules = HiddenLibrary.onScreen()
             return CoreDataManager.shared.getLibraryManga(category: category, context: context)
                 .compactMap { $0.manga }
                 .filter { !rules.contains($0.identifier) }

@@ -2,7 +2,34 @@ import LocalAuthentication
 import UIKit
 import UserNotifications
 
-final class PrivateNavigationController: UINavigationController {}
+final class PrivateNavigationController: UINavigationController {
+    /// Opens the hidden space once the owner of the device is recognised.
+    static func open(from presenter: UIViewController) async {
+        guard await authenticate() else { return }
+        guard presenter.view.window?.windowScene?.activationState == .foregroundActive,
+              presenter.presentedViewController == nil else { return }
+        let controller = PrivateNavigationController(rootViewController: PrivateLibraryController(style: .insetGrouped))
+        controller.modalPresentationStyle = .fullScreen
+        presenter.present(controller, animated: true)
+    }
+
+    /// Says why when the owner of the device cannot be recognised, such as when it has no passcode.
+    static func authenticate() async -> Bool {
+        do {
+            return try await LAContext().evaluatePolicy(
+                .deviceOwnerAuthentication, localizedReason: NSLocalizedString("AUTH_FOR_LIBRARY")
+            )
+        } catch {
+            let quiet: [LAError.Code] = [.userCancel, .appCancel, .systemCancel]
+            if !quiet.contains(where: { $0 == (error as? LAError)?.code }) {
+                UIApplication.shared.appDelegate?.presentAlert(
+                    title: NSLocalizedString("HIDDEN_SPACE"), message: error.localizedDescription
+                )
+            }
+            return false
+        }
+    }
+}
 
 extension LibraryViewController {
     @objc func openPrivateLibrary(_ gesture: UILongPressGestureRecognizer) {
@@ -10,15 +37,17 @@ extension LibraryViewController {
               let bar = navigationController?.navigationBar, presentedViewController == nil else { return }
         let point = gesture.location(in: bar)
         guard bar.containsTitle(title, at: point) else { return }
-        let context = LAContext()
-        Task { @MainActor in
-            let reason = NSLocalizedString("AUTH_FOR_LIBRARY")
-            guard (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true,
-                  view.window?.windowScene?.activationState == .foregroundActive,
-                  navigationController?.topViewController === self else { return }
-            let controller = PrivateNavigationController(rootViewController: PrivateLibraryController(style: .insetGrouped))
-            controller.modalPresentationStyle = .fullScreen
-            present(controller, animated: true)
+        Task { await PrivateNavigationController.open(from: self) }
+    }
+
+    /// Shows the adult series among the others, or hides them again.
+    @objc func toggleAdult() {
+        Task {
+            if !AdultContent.revealed {
+                guard await PrivateNavigationController.authenticate() else { return }
+            }
+            AdultContent.revealed.toggle()
+            HiddenLibrary.load().commitVisibility()
         }
     }
 
@@ -102,6 +131,7 @@ private final class PrivateLibraryController: UITableViewController {
             guard let manga = object.manga, rules.contains(manga.identifier) else { return nil }
             return MangaInfo(id: manga.identifier, coverUrl: manga.cover.flatMap(URL.init(string:)), title: manga.title)
         }.sorted { ($0.title ?? "") < ($1.title ?? "") }
+        title = NSLocalizedString("HIDDEN_SPACE") + " (\(items.count))"
         tableView.reloadData()
     }
 
@@ -147,6 +177,7 @@ private final class PrivateLibraryController: UITableViewController {
         let action = UIContextualAction(style: .normal, title: NSLocalizedString("SHOW_SERIES")) { [weak self] _, _, done in
             var rules = HiddenLibrary.load()
             rules.series.remove(id)
+            rules.adult.remove(id)
             AdultContent.keepShown(id)
             rules.commitVisibility()
             done(true)

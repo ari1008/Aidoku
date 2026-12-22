@@ -371,7 +371,7 @@ private struct HistoryEntryCell: View, @MainActor Equatable {
                     downsampleWidth: Self.coverImageWidth
                 )
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(manga?.title ?? "")
+                    Text(title)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .foregroundStyle(.primary)
@@ -395,6 +395,12 @@ private struct HistoryEntryCell: View, @MainActor Equatable {
             }
         }
         .tint(.primary)
+    }
+
+    // without its source, a series that is not in the library has nothing to show
+    private var title: String {
+        if let manga { return manga.title }
+        return source == nil ? String(format: NSLocalizedString("SOURCE_MISSING_%@"), entry.chapterId.sourceKey) : ""
     }
 
     func makeSubtitle() -> String {
@@ -428,6 +434,6 @@ private struct HistoryEntryCell: View, @MainActor Equatable {
     }
 
     static func == (lhs: HistoryEntryCell, rhs: HistoryEntryCell) -> Bool {
-        lhs.entry == rhs.entry && lhs.manga == rhs.manga && lhs.chapter == rhs.chapter
+        lhs.entry == rhs.entry && lhs.source?.key == rhs.source?.key && lhs.manga == rhs.manga && lhs.chapter == rhs.chapter
     }
 }

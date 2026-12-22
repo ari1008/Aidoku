@@ -150,7 +150,7 @@ extension SearchContentView.ViewModel {
     }
 
     private func filteredSources() -> [AidokuRunner.Source] {
-        let rules = HiddenLibrary.load()
+        let rules = HiddenLibrary.onScreen()
         return sources.filter { source in
             guard !rules.sources.contains(source.id) else { return false }
             for filter in filters {
@@ -219,7 +219,7 @@ extension SearchContentView.ViewModel {
             }
         }
         guard !Task.isCancelled, query == searchQuery else { return }
-        let rules = HiddenLibrary.load()
+        let rules = HiddenLibrary.onScreen()
         for source in sources {
             if var page = pages[source.id] {
                 page.entries.removeAll { rules.contains($0.identifier) }

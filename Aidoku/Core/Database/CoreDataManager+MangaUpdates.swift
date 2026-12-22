@@ -37,7 +37,7 @@ extension CoreDataManager {
         let request = MangaUpdateObject.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(key: "date", ascending: false)]
         request.fetchLimit = limit
-        request.predicate = HiddenLibrary.load().visiblePredicate
+        request.predicate = HiddenLibrary.onScreen().visiblePredicate
         request.fetchOffset = offset
         return (try? context.fetch(request)) ?? []
     }

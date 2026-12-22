@@ -1,7 +1,9 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AidokuImportView: View {
     @State private var choosing = false
+    @State private var choosingFile = false
     @State private var busy = false
     @State private var contents: AidokuImport.Contents?
     @State private var confirming = false
@@ -13,6 +15,7 @@ struct AidokuImportView: View {
                 Text("AIDOKU_STEP_BACKUP")
                 Text("AIDOKU_STEP_FOLDER")
                 Button("AIDOKU_CHOOSE") { choosing = true }.disabled(busy)
+                Button("AIDOKU_CHOOSE_FILE") { choosingFile = true }.disabled(busy)
                 if busy { ProgressView() }
             } footer: {
                 Text("AIDOKU_INFO")
@@ -20,6 +23,9 @@ struct AidokuImportView: View {
             if let contents {
                 Section {
                     Text("AIDOKU_FILES \(contents.files)")
+                    if contents.skipped > 0 {
+                        Text("AIDOKU_SKIPPED \(contents.skipped)") + Text(" " + (contents.reason ?? ""))
+                    }
                     if let date = contents.date {
                         Text("AIDOKU_BACKUP_FOUND") + Text(" " + date.formatted())
                         Button("AIDOKU_RESTORE") { confirming = true }.disabled(busy)
@@ -32,18 +38,33 @@ struct AidokuImportView: View {
         }
         .navigationTitle("AIDOKU_IMPORT")
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
-            guard case let .success(folder) = result else { return }
             run {
+                let folder = try result.get()
+                contents = nil
                 contents = try await AidokuImport.shared.read(folder)
                 await DownloadManager.shared.reloadCache()
             }
+        }
+        .sheet(isPresented: $choosingFile) {
+            // this picker hands over a copy, which works even where a whole folder stays out of reach
+            DocumentPickerView(allowedContentTypes: [UTType(filenameExtension: "aib") ?? .data, .json]) { files in
+                guard let file = files.first else { return }
+                run {
+                    contents = nil
+                    contents = try AidokuImport.readBackup(file)
+                }
+            }
+            .ignoresSafeArea()
         }
         .alert("AIDOKU_RESTORE", isPresented: $confirming) {
             Button("CANCEL", role: .cancel) {}
             Button("AIDOKU_RESTORE", role: .destructive) {
                 guard let backup = contents?.backup else { return }
                 run {
-                    guard await BackupManager.shared.restore(from: backup) else { throw CocoaError(.fileReadCorruptFile) }
+                    guard await BackupManager.shared.restore(from: backup) else {
+                        message = NSLocalizedString("AIDOKU_RESTORE_FAILED")
+                        return
+                    }
                     message = NSLocalizedString("DONE")
                 }
             }
@@ -61,7 +82,7 @@ struct AidokuImportView: View {
                 try await action()
             } catch {
                 LogManager.logger.error("Failed to import from Aidoku: \(error)")
-                message = NSLocalizedString("AIDOKU_FAILED")
+                message = String(format: NSLocalizedString("AIDOKU_FAILED_%@"), error.localizedDescription)
             }
         }
     }

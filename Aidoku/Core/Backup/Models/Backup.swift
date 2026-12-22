@@ -28,6 +28,20 @@ struct Backup: Codable, Hashable, Identifiable, Sendable {
     var automatic: Bool?
     var version: String?
 
+    /// External sources that the backup needs. One made without its sources still names them in its series and history.
+    var externalSourceKeys: Set<String> {
+        if let sources, !sources.isEmpty {
+            return Set(sources.lazy.filter { $0.config == nil }.map(\.id))
+        }
+        let builtIn = [
+            LocalSourceRunner.sourceKey, PressSourceRunner.sourceKeyPrefix, KomgaSourceRunner.sourceKeyPrefix,
+            KavitaSourceRunner.sourceKeyPrefix, SuwayomiSourceRunner.sourceKeyPrefix
+        ]
+        return Set((library ?? []).map(\.sourceId) + (history ?? []).map(\.sourceId)).filter { key in
+            !builtIn.contains { key == $0 || key.hasPrefix($0 + ".") }
+        }
+    }
+
     static func load(from url: URL) -> Backup? {
         guard let json = try? Data(contentsOf: url) else { return nil }
 

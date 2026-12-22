@@ -219,6 +219,12 @@ extension SettingsView {
                     vc.popoverPresentationController?.sourceView = sourceView
                     path.present(vc)
                 }
+            case AppSettings.library.hideAdult.key:
+                Task { await AdultContent.hide() }
+            case "Library.hiddenSpace":
+                guard let controller = path.rootViewController else { return }
+                Task { await PrivateNavigationController.open(from: controller) }
+
             case "Logs.display":
                 path.push(LogViewController())
 

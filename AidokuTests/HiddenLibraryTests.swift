@@ -30,4 +30,15 @@ struct HiddenLibraryTests {
         }
         #expect(HiddenLibrary().visiblePredicate == nil)
     }
+
+    @Test func adultSeriesAreHiddenApart() throws {
+        let id = MangaIdentifier(sourceKey: "a", mangaKey: "1")
+        let rules = HiddenLibrary(adult: [id])
+        #expect(rules.contains(id))
+        let row = ["sourceId": "a", "mangaId": "1"] as NSDictionary
+        #expect(try !#require(rules.visiblePredicate).evaluate(with: row))
+        // rules saved before adult series were kept apart
+        let old = try JSONDecoder().decode(HiddenLibrary.self, from: Data(#"{"sources": ["b"], "series": []}"#.utf8))
+        #expect(old == HiddenLibrary(sources: ["b"]))
+    }
 }

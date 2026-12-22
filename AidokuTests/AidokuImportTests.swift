@@ -31,4 +31,47 @@ struct AidokuImportTests {
         #expect(throws: (any Error).self) { try AidokuImport.read(chapter, documents: documents, temporary: root) }
         #expect(throws: (any Error).self) { try AidokuImport.read(documents, documents: documents, temporary: root) }
     }
+
+    @Test func keepsTheBackupWhenChaptersCannotBeCopied() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let aidoku = root.appendingPathComponent("Aidoku")
+        let documents = root.appendingPathComponent("Liseron")
+        let locked = aidoku.appendingPathComponent("Downloads/source/locked.png")
+        let backups = aidoku.appendingPathComponent("Backups")
+        defer {
+            try? manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path)
+            try? manager.removeItem(at: root)
+        }
+        for folder in [locked.deletingLastPathComponent(), backups, documents] {
+            try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        for name in ["locked.png", "page.png"] {
+            try Data("page".utf8).write(to: locked.deletingLastPathComponent().appendingPathComponent(name))
+        }
+        try manager.setAttributes([.posixPermissions: 0], ofItemAtPath: locked.path)
+        let file = backups.appendingPathComponent("backup.aib")
+        try PropertyListEncoder().encode(Backup(date: Date(timeIntervalSince1970: 1000), name: "kept")).write(to: file)
+
+        let contents = try AidokuImport.read(aidoku, documents: documents, temporary: root)
+        #expect(contents.files == 1)
+        #expect(contents.skipped == 1)
+        #expect(contents.reason != nil)
+        #expect(Backup.load(from: try #require(contents.backup))?.name == "kept")
+        #expect(try AidokuImport.readBackup(file, temporary: root).date == Date(timeIntervalSince1970: 1000))
+        #expect(throws: AidokuImport.Failure.self) { try AidokuImport.readBackup(locked, temporary: root) }
+        #expect(throws: AidokuImport.Failure.self) { try AidokuImport.read(root, documents: documents, temporary: root) }
+    }
+
+    @Test func namesTheSourcesABackupNeeds() throws {
+        let json = """
+        {"date": 0, "history": [
+            {"dateRead": 0, "sourceId": "fr.example", "chapterId": "1", "mangaId": "a", "completed": false},
+            {"dateRead": 0, "sourceId": "local", "chapterId": "1", "mangaId": "b", "completed": false},
+            {"dateRead": 0, "sourceId": "press.example", "chapterId": "1", "mangaId": "c", "completed": false}
+        ]}
+        """
+        let backup = try JSONDecoder().decode(Backup.self, from: Data(json.utf8))
+        #expect(backup.externalSourceKeys == ["fr.example"])
+    }
 }

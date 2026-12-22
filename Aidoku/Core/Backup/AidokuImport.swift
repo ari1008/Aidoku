@@ -9,43 +9,90 @@ actor AidokuImport {
         var backup: URL?
         var date: Date?
         var files = 0
+        /// Files left out, and the reason of the first one.
+        var skipped = 0
+        var reason: String?
     }
 
-    /// Copies the chapters missing here, and finds the latest backup.
+    enum Failure: LocalizedError {
+        case ownFolder
+        case notAidoku(String)
+        case unreadable(folder: String, reason: String)
+        case notBackup(String)
+
+        var errorDescription: String? {
+            switch self {
+                case .ownFolder: NSLocalizedString("AIDOKU_OWN_FOLDER")
+                case let .notAidoku(name): String(format: NSLocalizedString("AIDOKU_WRONG_FOLDER_%@"), name)
+                case let .unreadable(name, reason): String(format: NSLocalizedString("AIDOKU_UNREADABLE_%@_%@"), name, reason)
+                case let .notBackup(name): String(format: NSLocalizedString("AIDOKU_WRONG_FILE_%@"), name)
+            }
+        }
+    }
+
+    /// Finds the latest backup, then copies the chapters missing here.
     /// - Parameter folder: Aidoku's folder, or one of the folders it contains.
     func read(_ folder: URL) throws -> Contents {
-        guard folder.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
-        defer { folder.stopAccessingSecurityScopedResource() }
+        // a refusal is not final: the folder may be readable without it, and reading reports the real error
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         return try Self.read(folder, documents: FileManager.default.documentDirectory, temporary: FileManager.default.temporaryDirectory)
     }
 
     static func read(_ folder: URL, documents: URL, temporary: URL) throws -> Contents {
         let own = documents.resolvingSymlinksInPath().path
-        guard !(folder.resolvingSymlinksInPath().path + "/").hasPrefix(own + "/") else { throw CocoaError(.fileReadInvalidFileName) }
+        guard !(folder.resolvingSymlinksInPath().path + "/").hasPrefix(own + "/") else { throw Failure.ownFolder }
+        let title = FileManager.default.displayName(atPath: folder.path)
+        do {
+            _ = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        } catch {
+            throw Failure.unreadable(folder: title, reason: describe(error))
+        }
         func find(_ name: String) -> URL? {
             let url = folder.lastPathComponent == name ? folder : folder.appendingPathComponent(name, isDirectory: true)
             return FileManager.default.fileExists(atPath: url.path) ? url : nil
         }
+        let backups = find("Backups")
+        let chapters = ["Downloads", "Local"].compactMap { name in find(name).map { (name, $0) } }
+        guard backups != nil || !chapters.isEmpty else { throw Failure.notAidoku(title) }
+
+        // the backup comes first, so that a chapter that cannot be copied never costs the library
         var contents = Contents()
-        var found = false
-        for name in ["Downloads", "Local"] {
-            guard let source = find(name) else { continue }
-            found = true
-            contents.files += try ReadingFiles.copyMissing(
-                from: source, to: documents.appendingPathComponent(name, isDirectory: true)
-            )
+        if let latest = backups.flatMap(latestBackup) {
+            contents.backup = try copy(latest.url, to: temporary)
+            contents.date = latest.date
         }
-        if let backups = find("Backups") {
-            found = true
-            if let latest = latestBackup(in: backups) {
-                let copy = temporary.appendingPathComponent("aidoku-" + UUID().uuidString).appendingPathExtension(latest.url.pathExtension)
-                try FileManager.default.copyItem(at: latest.url, to: copy)
-                contents.backup = copy
-                contents.date = latest.date
+        for (name, source) in chapters {
+            func skip(_ error: Error) {
+                contents.skipped += 1
+                contents.reason = contents.reason ?? describe(error)
+            }
+            do {
+                contents.files += try ReadingFiles.copyMissing(
+                    from: source, to: documents.appendingPathComponent(name, isDirectory: true), skip: skip
+                )
+            } catch {
+                skip(error)
             }
         }
-        guard found else { throw CocoaError(.fileNoSuchFile) }
         return contents
+    }
+
+    /// Reads a single backup, already copied by the document picker.
+    static func readBackup(_ file: URL, temporary: URL = FileManager.default.temporaryDirectory) throws -> Contents {
+        guard let backup = Backup.load(from: file) else { throw Failure.notBackup(file.lastPathComponent) }
+        return Contents(backup: try copy(file, to: temporary), date: backup.date)
+    }
+
+    private static func copy(_ backup: URL, to folder: URL) throws -> URL {
+        let copy = folder.appendingPathComponent("aidoku-" + UUID().uuidString).appendingPathExtension(backup.pathExtension)
+        try FileManager.default.copyItem(at: backup, to: copy)
+        return copy
+    }
+
+    private static func describe(_ error: Error) -> String {
+        let error = error as NSError
+        return "\(error.localizedDescription) (\(error.domain) \(error.code))"
     }
 
     private static func latestBackup(in folder: URL) -> (url: URL, date: Date)? {

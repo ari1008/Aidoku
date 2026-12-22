@@ -41,7 +41,7 @@ extension DownloadsView.ViewModel {
 
     private func visibleDownloads() async -> [DownloadedMangaInfo] {
         let items = await DownloadManager.shared.getAllDownloadedManga()
-        let rules = HiddenLibrary.load()
+        let rules = HiddenLibrary.onScreen()
         return items.filter { !rules.contains(.init(sourceKey: $0.sourceId, mangaKey: $0.mangaId)) }
     }
 

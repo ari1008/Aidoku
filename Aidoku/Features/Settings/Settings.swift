@@ -260,6 +260,11 @@ extension Settings {
                 key: AppSettings.library.hideAdult.key,
                 title: NSLocalizedString("HIDE_ADULT"),
                 value: .toggle(.init(authToDisable: true))
+            ),
+            .init(
+                key: "Library.hiddenSpace",
+                title: NSLocalizedString("HIDDEN_SPACE"),
+                value: .button(.init())
             )
         ]))),
         .init(

@@ -596,8 +596,7 @@ extension BackupManager {
         }.value
 
         if backupError == nil {
-            let externalSourceKeys = Set((backup.sources ?? []).lazy.filter { $0.config == nil }.map(\.id))
-            let missingSourceKeys = await SourceManager.shared.missingExternalSourceKeys(in: externalSourceKeys)
+            let missingSourceKeys = await SourceManager.shared.missingExternalSourceKeys(in: backup.externalSourceKeys)
 
             if
                 !missingSourceKeys.isEmpty,
@@ -641,8 +640,8 @@ extension BackupManager {
         NotificationCenter.default.post(name: .updateCategories, object: nil)
         NotificationCenter.default.post(name: .updateLibrary, object: nil)
 
-        let backupSourceKeys = backup.sources?.map { $0.id } ?? []
-        let missingSourceKeys = await SourceManager.shared.missingExternalSourceKeys(in: Set(backupSourceKeys))
+        let backupSourceKeys = backup.externalSourceKeys.union((backup.sources ?? []).map(\.id))
+        let missingSourceKeys = await SourceManager.shared.missingExternalSourceKeys(in: backupSourceKeys)
 
         await Task { @MainActor [backupError] in
             let delegate = UIApplication.shared.appDelegate
@@ -666,7 +665,7 @@ extension BackupManager {
             }
         }.value
 
-        await AdultContent.hide()
+        await AdultContent.hide(announce: true)
 
         return backupError == nil
     }

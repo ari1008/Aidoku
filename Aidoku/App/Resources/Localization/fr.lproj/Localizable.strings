@@ -926,7 +926,7 @@
 
 "AIDOKU_IMPORT" = "Importer depuis Aidoku";
 "AIDOKU_STEP_BACKUP" = "1. Dans Aidoku, ouvrez Réglages, puis Sauvegardes, et créez une sauvegarde.";
-"AIDOKU_STEP_FOLDER" = "2. Ici, choisissez le dossier Aidoku, dans « Sur mon iPad » ou « Sur mon iPhone ».";
+"AIDOKU_STEP_FOLDER" = "2. Ici, choisissez le dossier Aidoku : dans « Sur mon iPad » ou « Sur mon iPhone », ouvrez Aidoku, vérifiez que vous voyez Backups, puis touchez Ouvrir.";
 "AIDOKU_CHOOSE" = "Choisir le dossier Aidoku";
 "AIDOKU_INFO" = "La bibliothèque, l’historique, les listes de sources et les réglages viennent de la sauvegarde. Les chapitres téléchargés et les fichiers locaux sont copiés. Rien ne change dans Aidoku. La copie demande autant d’espace libre que les téléchargements.";
 "AIDOKU_FILES %lld" = "Fichiers copiés : %lld";
@@ -934,7 +934,18 @@
 "AIDOKU_RESTORE" = "Restaurer cette sauvegarde";
 "AIDOKU_RESTORE_WARNING" = "La bibliothèque et l’historique de Liseron sont remplacés par ceux de la sauvegarde. Les livres et la presse ne changent pas.";
 "AIDOKU_NO_BACKUP" = "Aucune sauvegarde dans ce dossier. Créez-en une dans Aidoku, puis choisissez à nouveau le dossier.";
-"AIDOKU_FAILED" = "L’import a échoué. Vérifiez que vous avez choisi le dossier Aidoku et qu’il reste assez d’espace libre.";
+"AIDOKU_CHOOSE_FILE" = "Ou choisir seulement un fichier de sauvegarde";
+"AIDOKU_SKIPPED %lld" = "Fichiers impossibles à copier : %lld.";
+"AIDOKU_OWN_FOLDER" = "C’est le dossier de Liseron. Choisissez celui d’Aidoku.";
+"AIDOKU_WRONG_FOLDER_%@" = "« %@ » ne contient ni sauvegarde ni téléchargement d’Aidoku. Ouvrez le dossier Aidoku jusqu’à voir Backups, puis touchez Ouvrir.";
+"AIDOKU_UNREADABLE_%@_%@" = "iOS n’a pas laissé Liseron lire « %1$@ » : %2$@. Choisissez plutôt un fichier de sauvegarde.";
+"AIDOKU_WRONG_FILE_%@" = "« %@ » n’est pas une sauvegarde Aidoku lisible.";
+"AIDOKU_RESTORE_FAILED" = "La sauvegarde a été lue, mais n’a pas pu être restaurée.";
+"AIDOKU_FAILED_%@" = "L’import a échoué. %@";
 
 "HIDE_ADULT" = "Masquer les séries adultes automatiquement";
-"HIDE_ADULT_NOTICE" = "Les séries que leur source classe comme adultes ont été rangées dans l’espace caché. Appuyez longuement sur le titre Bibliothèque pour les retrouver. Pour en ressortir une définitivement, balayez-la. Cette option se désactive dans Réglages, Bibliothèque.";
+"HIDE_ADULT_NOTICE_%lld" = "%lld séries que leur source classe comme adultes sont masquées. Pour les voir et les lire, touchez l’œil en haut de la bibliothèque. Pour ne plus jamais les masquer, désactivez cette option dans Paramètres, Bibliothèque.";
+"HIDDEN_SPACE" = "Espace caché";
+"ADULT_TOGGLE" = "Afficher ou masquer les séries adultes";
+"ADULT_HIDDEN_%lld" = "%lld séries adultes sont masquées. Touchez l’œil en haut pour les afficher.";
+"SOURCE_MISSING_%@" = "Source non installée : %@";

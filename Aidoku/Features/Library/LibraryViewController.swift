@@ -30,6 +30,11 @@ class LibraryViewController: OldMangaCollectionViewController {
         action: nil,
         titleKey: "MORE_BARBUTTON"
     )
+    private lazy var adultBarButton = makeBarButton(
+        systemName: "eye.slash",
+        action: #selector(toggleAdult),
+        titleKey: "ADULT_TOGGLE"
+    )
     private lazy var mangaUpdatesButton = makeBarButton(
         systemName: "bell",
         action: #selector(openMangaUpdates),
@@ -329,6 +334,7 @@ class LibraryViewController: OldMangaCollectionViewController {
                 self.viewModel.reloadSettings()
                 await self.viewModel.loadLibrary()
                 self.updateEmptyStack()
+                if !self.isEditing { self.updateNavbarItems() }
                 self.updateDataSource()
                 self.updateMoreMenu()
                 if #available(iOS 26.0, *) {
@@ -556,6 +562,10 @@ extension LibraryViewController {
             if viewModel.isCategoryLocked() {
                 items.append(lockBarButton)
             }
+            if !HiddenLibrary.load().adult.isEmpty {
+                adultBarButton.image = UIImage(systemName: AdultContent.revealed ? "eye" : "eye.slash")
+                items.append(adultBarButton)
+            }
             items.append(mangaUpdatesButton)
             navigationItem.rightBarButtonItems = items
             navigationItem.leftBarButtonItem = nil
@@ -626,9 +636,14 @@ extension LibraryViewController {
         emptyStackView.title = viewModel.currentCategory == nil
             ? NSLocalizedString("LIBRARY_EMPTY")
             : NSLocalizedString("CATEGORY_EMPTY")
-        emptyStackView.text = viewModel.actuallyEmpty
-            ? NSLocalizedString("LIBRARY_ADD_CONTENT")
-            : NSLocalizedString("LIBRARY_ADJUST_FILTERS")
+        let hidden = AdultContent.revealed ? 0 : HiddenLibrary.load().adult.count
+        emptyStackView.text = if !viewModel.actuallyEmpty {
+            NSLocalizedString("LIBRARY_ADJUST_FILTERS")
+        } else if hidden > 0 {
+            String(format: NSLocalizedString("ADULT_HIDDEN_%lld"), hidden)
+        } else {
+            NSLocalizedString("LIBRARY_ADD_CONTENT")
+        }
 
         navigationItem.searchController?.searchBar.placeholder = viewModel.currentCategory == nil
             ? NSLocalizedString("LIBRARY_SEARCH")
