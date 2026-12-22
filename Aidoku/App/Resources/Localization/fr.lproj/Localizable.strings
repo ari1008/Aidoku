@@ -791,3 +791,8 @@
 "BOOK_NOT_FOUND_TEXT_%@" = "Aucun titre trouvé pour l’ISBN %@. Essaie de le chercher par son nom.";
 "CHOOSE_TITLE" = "Choisir un titre";
 "CHOOSE_TITLE_TEXT" = "Selon leur langue, les sources peuvent utiliser un titre différent.";
+"HIDE_SOURCE" = "Masquer toute la source";
+"HIDE_SERIES" = "Masquer la série";
+"SHOW_SERIES" = "Afficher";
+"SHOW_SOURCE" = "Afficher cette source";
+"HIDE_NOTICE" = "Appui long sur le titre Bibliothèque pour retrouver les séries après authentification. Les sauvegardes incluent les titres et les téléchargements peuvent rester visibles dans Fichiers. Le suivi externe sera suspendu.";

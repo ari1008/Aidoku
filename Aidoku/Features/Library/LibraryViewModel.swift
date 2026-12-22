@@ -250,10 +250,15 @@ extension LibraryViewModel {
                     )
                 ]
             }
-            guard let libraryObjects = try? context.fetch(request) else {
+            guard let fetchedObjects = try? context.fetch(request) else {
                 return (false, true, pinnedManga, manga, sourceKeys)
             }
 
+            let rules = HiddenLibrary.load()
+            let libraryObjects = fetchedObjects.filter { object in
+                guard let id = object.manga?.identifier else { return false }
+                return !rules.contains(id)
+            }
             let actuallyEmpty = libraryObjects.isEmpty
 
             var ids = Set<MangaIdentifier>()
