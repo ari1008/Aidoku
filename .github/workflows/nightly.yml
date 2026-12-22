@@ -18,6 +18,8 @@ jobs:
     # image with Xcode 27 and the iOS platform preinstalled
     runs-on: xcode-27
     timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,9 +32,37 @@ jobs:
           contents=$(unzip -Z1 build/Liseron-*.ipa)
           grep -qx 'Payload/Aidoku.app/Aidoku' <<< "$contents"
           if grep -E 'embedded\.mobileprovision|_CodeSignature|\.(p12|p8|cer|pem)$' <<< "$contents"; then exit 1; fi
+      - name: Name the release
+        id: version
+        run: |
+          app=$(echo build/Liseron-*.xcarchive/Products/Applications/Aidoku.app)
+          version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")
+          echo "tag=liseron-$version-$(git rev-parse --short=8 HEAD)" >> "$GITHUB_OUTPUT"
       - name: Upload ipa
         uses: actions/upload-artifact@v7
         with:
           path: build/Liseron-*.ipa
           archive: false
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/liseron'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ipa
+          merge-multiple: true
+      # a commit has one release: one already published by hand is left as it is
+      - name: Publish
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then echo "$TAG is already published"; exit 0; fi
+          gh release create "$TAG" ipa/Liseron-*.ipa --target "$GITHUB_SHA" --title "Liseron ${TAG#liseron-}" \
+            --notes "IPA non signé, à installer avec un outil de sideloading. Liseron est un fork non officiel d'[Aidoku](https://github.com/Aidoku/Aidoku), sous licence GPLv3."

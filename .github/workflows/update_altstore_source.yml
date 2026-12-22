@@ -7,6 +7,8 @@ on:
 
 jobs:
   update-source:
+    # this source only describes the original app
+    if: github.repository == 'Aidoku/Aidoku'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-revision=$(git rev-parse --short HEAD)
+revision=$(git rev-parse --short=8 HEAD)
 derived="${DERIVED_DATA:-$PWD/build/DerivedData}"
 archive="$PWD/build/Liseron-$revision.xcarchive"
 output="$PWD/build/Liseron-$revision.ipa"

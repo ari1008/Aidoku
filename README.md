@@ -27,9 +27,8 @@ Certaines de ces fonctions sont récentes et encore peu testées. Aucune source 
 
 ## Installation
 
-1. Ouvrir la dernière exécution réussie de [Build Liseron ipa](../../actions/workflows/nightly.yml?query=branch%3Aliseron+is%3Asuccess). Il faut être connecté à GitHub.
-2. Télécharger le fichier `.ipa` dans la partie « Artifacts ». GitHub le supprime au bout d'un certain temps ; il suffit alors de relancer le workflow.
-3. L'installer avec un outil de sideloading, qui le signe avec votre propre compte.
+1. Télécharger le fichier `.ipa` de la [dernière Release](../../releases/latest).
+2. L'installer avec un outil de sideloading, qui le signe avec votre propre compte.
 
 L'IPA n'est pas signé et ne contient aucun certificat. Liseron demande iOS 15 ou plus récent et s'installe à côté d'Aidoku. La synchronisation iCloud peut ne pas fonctionner après un sideloading.
 
