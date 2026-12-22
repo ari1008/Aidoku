@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01EDF58051B8EF608D6785A4 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 07DC6081D742DC0CBE779948 /* Localizable.strings */; };
+		280DADB8A6FDF6456CB4F710 /* LiseronWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522ECB27BF666CF1608BC77A /* LiseronWidgets.swift */; };
+		632F2E272657E77D2DB914EE /* LiseronWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 891FB97F85B947E96602D5DE /* LiseronWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		85C383EC4E8292EA95DA74BC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1EA9AC178F3F00474C18F99F /* Foundation.framework */; };
 		EE7A41CB2F5CF7710044AF4C /* CHoshiDicts in Frameworks */ = {isa = PBXBuildFile; productRef = EE7A41CA2F5CF7710044AF4C /* CHoshiDicts */; };
 		FB17114B296770CC00AD523D /* NukeUI in Frameworks */ = {isa = PBXBuildFile; productRef = FB17114A296770CC00AD523D /* NukeUI */; };
 		FB2C83992E43F074003CA85F /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = FB2C83982E43F074003CA85F /* SwiftSoup */; };
@@ -21,6 +25,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		58AF246A920294AB99ABE00C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FB1B4826277CE18D0056D02C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9560A4258A5748A5303327B9;
+			remoteInfo = LiseronWidgets;
+		};
 		FBB44E762EC635620032EFBB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FB1B4826277CE18D0056D02C /* Project object */;
@@ -30,14 +41,34 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		6AC23375386EFE42E9B65D8B /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				632F2E272657E77D2DB914EE /* LiseronWidgets.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		02912E291890F3A9B7AE02C4 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		128D6ABF401814B6B93545B3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1EA9AC178F3F00474C18F99F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		522ECB27BF666CF1608BC77A /* LiseronWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiseronWidgets.swift; sourceTree = "<group>"; };
+		88C8B316B4F8BD1A8C3F5D7C /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		891FB97F85B947E96602D5DE /* LiseronWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiseronWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB1B4835277CE1920056D02C /* Aidoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aidoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS15.2.sdk/System/Library/Frameworks/CloudKit.framework; sourceTree = DEVELOPER_DIR; };
 		FBB44E722EC635620032EFBB /* AidokuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AidokuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		FB77CE44303A838C00DF3DA3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		FB77CE44303A838C00DF3DA3 /* Exceptions for "Aidoku" folder in "Aidoku" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Aidoku.xcconfig,
@@ -48,11 +79,40 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		FB77CD38303A838B00DF3DA3 /* Aidoku */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (FB77CE44303A838C00DF3DA3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Aidoku; sourceTree = "<group>"; };
-		FBB44E732EC635620032EFBB /* AidokuTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AidokuTests; sourceTree = "<group>"; };
+		FB77CD38303A838B00DF3DA3 /* Aidoku */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FB77CE44303A838C00DF3DA3 /* Exceptions for "Aidoku" folder in "Aidoku" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Aidoku;
+			sourceTree = "<group>";
+		};
+		FBB44E732EC635620032EFBB /* AidokuTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AidokuTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C9C4459DA689C6CDAF38D912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85C383EC4E8292EA95DA74BC /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB1B4832277CE1920056D02C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -81,6 +141,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7F18CAD8E1802FD5A0266BD3 /* LiseronWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				522ECB27BF666CF1608BC77A /* LiseronWidgets.swift */,
+				128D6ABF401814B6B93545B3 /* Info.plist */,
+				07DC6081D742DC0CBE779948 /* Localizable.strings */,
+			);
+			name = LiseronWidgets;
+			path = LiseronWidgets;
+			sourceTree = "<group>";
+		};
+		BB78F4F5348D52833EBDEC58 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				1EA9AC178F3F00474C18F99F /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		FB1B4825277CE18D0056D02C = {
 			isa = PBXGroup;
 			children = (
@@ -89,6 +168,7 @@
 				FB1B4836277CE1920056D02C /* Products */,
 				FB1B4875277CE7FE0056D02C /* Frameworks */,
 				FB82E9632BF07649006A9314 /* Recovered References */,
+				7F18CAD8E1802FD5A0266BD3 /* LiseronWidgets */,
 			);
 			indentWidth = 4;
 			sourceTree = "<group>";
@@ -99,6 +179,7 @@
 			children = (
 				FB1B4835277CE1920056D02C /* Aidoku.app */,
 				FBB44E722EC635620032EFBB /* AidokuTests.xctest */,
+				891FB97F85B947E96602D5DE /* LiseronWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -107,6 +188,7 @@
 			isa = PBXGroup;
 			children = (
 				FB4EEBDF27A4F5C1005081A3 /* CloudKit.framework */,
+				BB78F4F5348D52833EBDEC58 /* iOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -121,6 +203,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		9560A4258A5748A5303327B9 /* LiseronWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2BB981F9599785EE9AFF759C /* Build configuration list for PBXNativeTarget "LiseronWidgets" */;
+			buildPhases = (
+				4ECAEAF5ACDAEBE005D406D4 /* Sources */,
+				C9C4459DA689C6CDAF38D912 /* Frameworks */,
+				354E3B51FF85202DC1DEE115 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LiseronWidgets;
+			productName = LiseronWidgets;
+			productReference = 891FB97F85B947E96602D5DE /* LiseronWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		FB1B4834277CE1920056D02C /* Aidoku */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FB1B484A277CE1920056D02C /* Build configuration list for PBXNativeTarget "Aidoku" */;
@@ -130,10 +229,12 @@
 				FB1B4833277CE1920056D02C /* Resources */,
 				FB5C1A0E2E7B4C3D00A1C0DE /* Restore Legacy App Icons */,
 				FBED233627C3C4D70095D0C0 /* ShellScript */,
+				6AC23375386EFE42E9B65D8B /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				2499FDD23E5777106094B84B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				FB77CD38303A838B00DF3DA3 /* Aidoku */,
@@ -172,8 +273,6 @@
 				FBB44E732EC635620032EFBB /* AidokuTests */,
 			);
 			name = AidokuTests;
-			packageProductDependencies = (
-			);
 			productName = AidokuTests;
 			productReference = FBB44E722EC635620032EFBB /* AidokuTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -264,11 +363,20 @@
 			targets = (
 				FB1B4834277CE1920056D02C /* Aidoku */,
 				FBB44E712EC635620032EFBB /* AidokuTests */,
+				9560A4258A5748A5303327B9 /* LiseronWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		354E3B51FF85202DC1DEE115 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01EDF58051B8EF608D6785A4 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB1B4833277CE1920056D02C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -331,6 +439,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4ECAEAF5ACDAEBE005D406D4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				280DADB8A6FDF6456CB4F710 /* LiseronWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FB1B4831277CE1920056D02C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -348,6 +464,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		2499FDD23E5777106094B84B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LiseronWidgets;
+			target = 9560A4258A5748A5303327B9 /* LiseronWidgets */;
+			targetProxy = 58AF246A920294AB99ABE00C /* PBXContainerItemProxy */;
+		};
 		FBB44E772EC635620032EFBB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FB1B4834277CE1920056D02C /* Aidoku */;
@@ -355,7 +477,58 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		07DC6081D742DC0CBE779948 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				02912E291890F3A9B7AE02C4 /* en */,
+				88C8B316B4F8BD1A8C3F5D7C /* fr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
+		2E3BED22DDBFC6497A9C0695 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiseronWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.9.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ari1008.Liseron.Widgets;
+				PRODUCT_NAME = LiseronWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		73D6330AAD03958732F0191E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiseronWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.9.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ari1008.Liseron.Widgets;
+				PRODUCT_NAME = LiseronWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		FB1B4848277CE1920056D02C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -631,6 +804,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2BB981F9599785EE9AFF759C /* Build configuration list for PBXNativeTarget "LiseronWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2E3BED22DDBFC6497A9C0695 /* Release */,
+				73D6330AAD03958732F0191E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		FB1B4829277CE18D0056D02C /* Build configuration list for PBXProject "Aidoku" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
