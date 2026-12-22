@@ -542,6 +542,17 @@ extension LocalFileManager {
 //        }
 //    }
 
+    // find the files of restored chapters, without removing the series that have none on this device
+    func reconnectFiles() async {
+        let localFolder = FileManager.default.documentDirectory.appendingPathComponent("Local", isDirectory: true)
+        for folder in localFolder.contents where folder.isDirectory {
+            await LocalFileDataManager.shared.reconnectChapters(
+                mangaId: folder.lastPathComponent.normalized,
+                files: folder.contents.filter { Self.allowedFileExtensions.contains($0.pathExtension.lowercased()) }
+            )
+        }
+    }
+
     // scan the local files folder and synchronize the db to match the file system
     func scanLocalFiles() async {
         // don't scan while suppressing file events
@@ -596,6 +607,7 @@ extension LocalFileManager {
                     // add missing chapters
                     let cbzFileNames = Set(cbzFiles.map { $0.lastPathComponent })
 
+                    await LocalFileDataManager.shared.reconnectChapters(mangaId: mangaId, files: cbzFiles)
                     let dbChapterFileNames = await LocalFileDataManager.shared.removeMissingChapters(
                         mangaId: mangaId,
                         availableChapters: cbzFileNames

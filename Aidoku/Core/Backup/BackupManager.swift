@@ -635,6 +635,8 @@ extension BackupManager {
             }
         }
 
+        await LocalFileManager.shared.reconnectFiles()
+
         // before anything shows the restored series
         await AdultContent.hide()
 

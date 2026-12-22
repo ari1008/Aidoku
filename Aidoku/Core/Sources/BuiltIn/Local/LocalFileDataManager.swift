@@ -316,11 +316,7 @@ extension LocalFileDataManager {
         viewer: AidokuRunner.Viewer = .unknown,
         comicInfo: ComicInfo? = nil
     ) {
-        let fileInfo = LocalFileInfoObject(context: context)
-        fileInfo.path = removeDocumentsDirPrefix(from: url)
-        let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
-        fileInfo.dateCreated = values?.creationDate
-        fileInfo.dateModified = values?.contentModificationDate
+        let fileInfo = createFileInfo(for: url)
 
         let object = MangaObject(context: context)
 
@@ -371,11 +367,7 @@ extension LocalFileDataManager {
         guard let mangaObject = (try? context.fetch(request))?.first else { return }
 
         // create chapter in db
-        let fileInfo = LocalFileInfoObject(context: self.context)
-        fileInfo.path = removeDocumentsDirPrefix(from: url)
-        let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
-        fileInfo.dateCreated = values?.creationDate
-        fileInfo.dateModified = values?.contentModificationDate
+        let fileInfo = createFileInfo(for: url)
 
         let chapterObject = ChapterObject(context: self.context)
 
@@ -385,7 +377,7 @@ extension LocalFileDataManager {
                 title: title,
                 chapterNumber: chapter,
                 volumeNumber: volume,
-                dateUploaded: values?.contentModificationDate
+                dateUploaded: fileInfo.dateModified
             )
             var detailedChapter = comicInfo.copy(into: basicChapter)
             detailedChapter.title = title ?? detailedChapter.title
@@ -400,7 +392,7 @@ extension LocalFileDataManager {
             chapterObject.title = title
             chapterObject.volume = volume.map { NSNumber(value: $0) }
             chapterObject.chapter = chapter.map { NSNumber(value: $0) }
-            chapterObject.dateUploaded = values?.contentModificationDate
+            chapterObject.dateUploaded = fileInfo.dateModified
         }
         chapterObject.manga = mangaObject
         chapterObject.fileInfo = fileInfo
@@ -415,6 +407,45 @@ extension LocalFileDataManager {
 
 // MARK: Miscellaneous
 extension LocalFileDataManager {
+    // give restored chapters their file back, since a backup doesn't know about files
+    func reconnectChapters(mangaId: String, files: [URL]) {
+        let request = ChapterObject.fetchRequest()
+        request.predicate = NSPredicate(format: "mangaId == %@ AND sourceId == %@", mangaId, LocalSourceRunner.sourceKey)
+        let chapters = (try? context.fetch(request)) ?? []
+        guard chapters.contains(where: { $0.fileInfo == nil }) else { return }
+
+        let knownFiles = Set(chapters.compactMap { $0.fileInfo?.path?.lastPathComponent() })
+        let matches = Self.matchFiles(
+            files.filter { !knownFiles.contains($0.lastPathComponent) },
+            withTitles: chapters.map { $0.fileInfo == nil ? $0.title : nil }
+        )
+        for (index, url) in matches {
+            chapters[index].fileInfo = createFileInfo(for: url)
+        }
+        try? context.save()
+    }
+
+    // a chapter is titled after its file, and each file goes to a single chapter
+    static func matchFiles(_ files: [URL], withTitles titles: [String?]) -> [Int: URL] {
+        var matches: [Int: URL] = [:]
+        for file in files {
+            let name = file.deletingPathExtension().lastPathComponent.normalized
+            if let index = titles.indices.first(where: { matches[$0] == nil && titles[$0]?.normalized == name }) {
+                matches[index] = file
+            }
+        }
+        return matches
+    }
+
+    private func createFileInfo(for url: URL) -> LocalFileInfoObject {
+        let fileInfo = LocalFileInfoObject(context: context)
+        fileInfo.path = removeDocumentsDirPrefix(from: url)
+        let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+        fileInfo.dateCreated = values?.creationDate
+        fileInfo.dateModified = values?.contentModificationDate
+        return fileInfo
+    }
+
     // finds manga in db but not on disk and manga on disk but not in db, and fix broken manga covers
     func findMangaDiskChanges(mangaFolders: [URL]) -> (toRemove: Set<String>, toAdd: Set<String>) {
         let folderMangaIds = Set(mangaFolders.map { $0.lastPathComponent.normalized })
