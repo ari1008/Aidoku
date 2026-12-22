@@ -55,6 +55,8 @@ struct MarkdownView: View {
         .markdownBlockStyle(\.paragraph) { configuration in
             configuration.label
                 .lineSpacing(lineSpacing)
+                // without this, a height rounded down cuts the last line
+                .fixedSize(horizontal: false, vertical: true)
         }
         .environment(
             \.openURL,

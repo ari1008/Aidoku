@@ -27,7 +27,8 @@ struct SourceIconView: View {
                 case let x where x.hasPrefix(SuwayomiSourceRunner.sourceKeyPrefix): "suwayomi"
                 default: "MangaPlaceholder"
             }
-            Image(imageName)
+            let isPress = sourceId == PressSourceRunner.sourceKeyPrefix || sourceId.hasPrefix(PressSourceRunner.sourceKeyPrefix + ".")
+            (isPress ? Image(uiImage: PressSourceRunner.icon) : Image(imageName))
                 .resizable()
                 .frame(width: iconSize, height: iconSize)
                 .clipShape(RoundedRectangle(cornerRadius: iconSize * 0.225))
