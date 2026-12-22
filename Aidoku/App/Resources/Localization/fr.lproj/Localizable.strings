@@ -829,3 +829,15 @@
 "SHOW_SERIES" = "Afficher";
 "SHOW_SOURCE" = "Afficher cette source";
 "HIDE_NOTICE" = "Appui long sur le titre Bibliothèque pour retrouver les séries après authentification. Les sauvegardes incluent les titres et les téléchargements peuvent rester visibles dans Fichiers. Le suivi externe sera suspendu.";
+
+"SPACE_HOME" = "Mes espaces";
+"SPACE_BUBBLES" = "Bulles";
+"SPACE_LOG" = "Journal de lecture";
+"SPACE_DATE" = "Sortie prévue";
+"LOG_DATE" = "Lu le";
+"LOG_RECAP" = "Bilan du journal";
+"METRON_TOKEN" = "Jeton Metron";
+"METRON_ID" = "Identifiant du numéro Metron";
+"METRON_SEND" = "Envoyer la lecture à Metron";
+"SPACE_LIMIT" = "Limite atteinte, réessaie plus tard.";
+"SPACE_FAILED" = "Échec de l’opération";

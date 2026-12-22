@@ -962,3 +962,15 @@
 "SHOW_SERIES" = "Show";
 "SHOW_SOURCE" = "Show this source";
 "HIDE_NOTICE" = "Long press the Library title and authenticate to access hidden series. Backups include titles and downloads may remain visible in Files. External tracking will pause.";
+
+"SPACE_HOME" = "My spaces";
+"SPACE_BUBBLES" = "Comics";
+"SPACE_LOG" = "Reading journal";
+"SPACE_DATE" = "Release reminder";
+"LOG_DATE" = "Read on";
+"LOG_RECAP" = "Journal summary";
+"METRON_TOKEN" = "Metron token";
+"METRON_ID" = "Metron issue ID";
+"METRON_SEND" = "Send reading to Metron";
+"SPACE_LIMIT" = "Rate limit reached. Try later.";
+"SPACE_FAILED" = "Operation failed";
