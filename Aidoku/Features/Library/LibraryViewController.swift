@@ -992,11 +992,17 @@ extension LibraryViewController {
         ) { [weak self] _ in
             Task {
                 self?.viewModel.filters = []
+                SeriesTypes.clearFilter()
                 await self?.viewModel.loadLibrary()
                 self?.updateDataSource()
                 self?.updateMoreMenu()
             }
         }
+    }
+
+    /// Whether something other than the category or the search leaves series out.
+    var isFiltered: Bool {
+        !viewModel.filters.isEmpty || SeriesTypes.load().filter != nil
     }
 
     func filtersSubtitle() -> String? {
@@ -1079,7 +1085,7 @@ extension LibraryViewController {
                 menu.replacingChildren(menu.children.map { element in
                     guard let menu = element as? UIMenu else { return element }
                     if menu.children.first?.title == NSLocalizedString("SORT_BY") {
-                        let shouldShowRemoveFilter = !self.viewModel.filters.isEmpty
+                        let shouldShowRemoveFilter = self.isFiltered
                         let isShowingRemoveFilter = menu.children.last?.title == NSLocalizedString("REMOVE_FILTER")
 
                         let updatedChildren = menu.children.map { element in
@@ -1101,7 +1107,7 @@ extension LibraryViewController {
             }
         }
 
-        if !viewModel.filters.isEmpty {
+        if isFiltered {
             moreBarButton.isSelected = true
             moreBarButton.image = UIImage(systemName: "line.3.horizontal.decrease")?
                 .withTintColor(.white, renderingMode: .alwaysOriginal)
@@ -1236,11 +1242,7 @@ extension LibraryViewController {
                     )
                 ]
             )
-            if self.viewModel.filters.isEmpty {
-                completion([filters])
-            } else {
-                completion([filters, self.removeFilterAction()])
-            }
+            completion(self.isFiltered ? [filters, self.removeFilterAction()] : [filters])
         }
 
         moreBarButton.menu = UIMenu(
@@ -1254,7 +1256,7 @@ extension LibraryViewController {
         )
 
         if #available(iOS 26.0, *) {
-            if !viewModel.filters.isEmpty {
+            if isFiltered {
                 moreBarButton.isSelected = true
                 moreBarButton.image = UIImage(systemName: "line.3.horizontal.decrease")?
                     .withTintColor(.white, renderingMode: .alwaysOriginal)

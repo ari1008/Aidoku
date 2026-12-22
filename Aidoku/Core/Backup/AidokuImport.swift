@@ -8,6 +8,8 @@ actor AidokuImport {
         /// A copy of the latest backup, as the folder is out of reach once the picker's access ends.
         var backup: URL?
         var date: Date?
+        /// False for a single backup file, which never holds the downloaded chapters.
+        var hasFolder = false
         var files = 0
         /// Files left out, and the reason of the first one.
         var skipped = 0
@@ -62,7 +64,7 @@ actor AidokuImport {
         guard backups != nil || !chapters.isEmpty else { throw Failure.notAidoku(title) }
 
         // the backup comes first, so that a chapter that cannot be copied never costs the library
-        var contents = Contents()
+        var contents = Contents(hasFolder: true)
         if let latest = backups.flatMap(latestBackup) {
             contents.backup = try copy(latest.url, to: temporary)
             contents.date = latest.date

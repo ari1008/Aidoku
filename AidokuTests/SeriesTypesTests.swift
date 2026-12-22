@@ -33,4 +33,15 @@ struct SeriesTypesTests {
         try SeriesTypes.markPress(id, in: defaults)
         #expect(SeriesTypes.load(from: defaults).override(for: id) == .comic)
     }
+
+    @Test func clearingTheFilterKeepsTheTypes() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var types = SeriesTypes(sources: ["a": .comic], filter: .webtoon)
+        try types.save(to: defaults)
+        SeriesTypes.clearFilter(in: defaults)
+        types.filter = nil
+        #expect(SeriesTypes.load(from: defaults) == types)
+    }
 }

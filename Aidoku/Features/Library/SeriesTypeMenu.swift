@@ -39,6 +39,8 @@ extension LibraryViewController {
                 }
             }
         }
-        return UIMenu(title: title, children: actions)
+        let menu = UIMenu(title: title, children: actions)
+        if id == nil { menu.subtitle = current?.title }
+        return menu
     }
 }

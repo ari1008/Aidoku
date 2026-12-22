@@ -32,6 +32,13 @@ struct SeriesTypes: Codable, Equatable {
         try types.save(to: defaults)
     }
 
+    static func clearFilter(in defaults: UserDefaults = .standard) {
+        var types = load(from: defaults)
+        guard types.filter != nil else { return }
+        types.filter = nil
+        try? types.save(to: defaults)
+    }
+
     private static let key = "Library.seriesTypes.v1"
 
     static func load(from defaults: UserDefaults = .standard) -> Self {

@@ -1081,6 +1081,7 @@
 "AIDOKU_RESTORE_WARNING" = "The library and history in Liseron are replaced by those of the backup. Books and press stay as they are.";
 "AIDOKU_NO_BACKUP" = "No backup in this folder. Create one in Aidoku, then choose the folder again.";
 "AIDOKU_CHOOSE_FILE" = "Or choose only a backup file";
+"AIDOKU_FILE_ONLY" = "A backup does not contain the downloaded chapters. To copy them too, choose the Aidoku folder instead.";
 "AIDOKU_SKIPPED %lld" = "Files that could not be copied: %lld.";
 "AIDOKU_OWN_FOLDER" = "This is Liseron’s own folder. Choose Aidoku’s.";
 "AIDOKU_WRONG_FOLDER_%@" = "“%@” holds no backup or download from Aidoku. Open the Aidoku folder until you see Backups, then tap Open.";

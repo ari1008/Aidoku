@@ -22,7 +22,11 @@ struct AidokuImportView: View {
             }
             if let contents {
                 Section {
-                    Text("AIDOKU_FILES \(contents.files)")
+                    if contents.hasFolder {
+                        Text("AIDOKU_FILES \(contents.files)")
+                    } else {
+                        Text("AIDOKU_FILE_ONLY")
+                    }
                     if contents.skipped > 0 {
                         Text("AIDOKU_SKIPPED \(contents.skipped)") + Text(" " + (contents.reason ?? ""))
                     }

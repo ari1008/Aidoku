@@ -948,6 +948,7 @@
 "AIDOKU_RESTORE_WARNING" = "La bibliothèque et l’historique de Liseron sont remplacés par ceux de la sauvegarde. Les livres et la presse ne changent pas.";
 "AIDOKU_NO_BACKUP" = "Aucune sauvegarde dans ce dossier. Créez-en une dans Aidoku, puis choisissez à nouveau le dossier.";
 "AIDOKU_CHOOSE_FILE" = "Ou choisir seulement un fichier de sauvegarde";
+"AIDOKU_FILE_ONLY" = "Une sauvegarde ne contient pas les chapitres téléchargés. Pour les copier aussi, choisissez plutôt le dossier Aidoku.";
 "AIDOKU_SKIPPED %lld" = "Fichiers impossibles à copier : %lld.";
 "AIDOKU_OWN_FOLDER" = "C’est le dossier de Liseron. Choisissez celui d’Aidoku.";
 "AIDOKU_WRONG_FOLDER_%@" = "« %@ » ne contient ni sauvegarde ni téléchargement d’Aidoku. Ouvrez le dossier Aidoku jusqu’à voir Backups, puis touchez Ouvrir.";
