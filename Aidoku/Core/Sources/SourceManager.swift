@@ -585,6 +585,7 @@ extension SourceManager {
         case komga(ServerConfig)
         case kavita(ServerConfig)
         case suwayomi(ServerConfig)
+        case press(name: String, channels: [PressChannel])
 
         struct ServerConfig {
             let name: String
@@ -602,6 +603,13 @@ extension SourceManager {
                 config = CustomSourceConfig.local
             case .demo:
                 config = CustomSourceConfig.demo
+            case let .press(name, channels):
+                guard let encoded = try? PressSourceRunner.encode(channels) else { return nil }
+                let key = "\(PressSourceRunner.sourceKeyPrefix).\(UUID().uuidString.lowercased())"
+                config = .press(.init(key: key, name: name, server: encoded))
+                var types = SeriesTypes.load()
+                types.sources[key] = .press
+                try? types.save()
             case .komga(let serverConfig), .kavita(let serverConfig), .suwayomi(let serverConfig):
                 let name = serverConfig.name
                 let server = serverConfig.server
@@ -612,7 +620,7 @@ extension SourceManager {
                     case .komga: KomgaSourceRunner.sourceKeyPrefix
                     case .kavita: KavitaSourceRunner.sourceKeyPrefix
                     case .suwayomi: SuwayomiSourceRunner.sourceKeyPrefix
-                    case .local, .demo: unreachable()
+                    case .local, .demo, .press: unreachable()
                 }
                 let nameEncoded = name.lowercased().replacingOccurrences(of: " ", with: "-")
                 var key = "\(keyPrefix).\(nameEncoded)"
@@ -629,7 +637,7 @@ extension SourceManager {
                     case .komga: CustomSourceConfig.komga(configValues)
                     case .kavita: CustomSourceConfig.kavita(configValues)
                     case .suwayomi: CustomSourceConfig.suwayomi(configValues)
-                    case .local, .demo: unreachable()
+                    case .local, .demo, .press: unreachable()
                 }
 
                 // register details
@@ -839,7 +847,8 @@ extension SourceManager {
             "local",
             KomgaSourceRunner.sourceKeyPrefix,
             KavitaSourceRunner.sourceKeyPrefix,
-            SuwayomiSourceRunner.sourceKeyPrefix
+            SuwayomiSourceRunner.sourceKeyPrefix,
+            PressSourceRunner.sourceKeyPrefix + "."
         ] // built-in sources
             + BackupManager.allowedSettingsPrefixes
             + BackupManager.excludedSettingsPrefixes

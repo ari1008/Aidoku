@@ -1048,3 +1048,11 @@
 
 "TYPE_PRESS" = "Press";
 "LOG_ARTICLES" = "Press articles read";
+
+"SOURCES_PRESS_BOOKS" = "Press, books and files";
+"SOURCES_OPDS" = "Book catalogs (OPDS)";
+"PRESS_SOURCE" = "Newspaper";
+"PRESS_SOURCE_TAGLINE" = "Follow the RSS feeds of a newspaper like a series";
+"PRESS_FIND_FEEDS" = "Find feeds";
+"PRESS_NO_FEED" = "No new feed was found at this address. Try the address of an RSS feed.";
+"PRESS_SOURCE_INFO" = "Enter the address of a newspaper's site, or of one of its RSS feeds. Repeat to add more feeds.";

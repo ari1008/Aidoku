@@ -24,6 +24,7 @@ struct AddSourceView: View {
     @State private var showKomgaSetup = false
     @State private var showKavitaSetup = false
     @State private var showSuwayomiSetup = false
+    @State private var showPressSetup = false
     @State private var showImportFailAlert = false
 
     @State private var searchFocused: Bool? = false
@@ -57,6 +58,7 @@ struct AddSourceView: View {
                         }
                     }
 
+                    readingSources
                     builtInSources
                 }
 
@@ -212,6 +214,29 @@ struct AddSourceView: View {
         withAnimation {
             externalSources = result.0
             allSourcesInstalled = result.allSourcesInstalled
+        }
+    }
+
+    /// Newspapers become sources. Book catalogues and the watched folder keep their own screens.
+    var readingSources: some View {
+        Section("SOURCES_PRESS_BOOKS") {
+            ExternalSourceTableCell(
+                source: .init(
+                    sourceId: PressSourceRunner.sourceKeyPrefix,
+                    name: NSLocalizedString("PRESS_SOURCE"),
+                    languages: ["multi"],
+                    version: 1,
+                    contentRating: .safe
+                ),
+                subtitle: NSLocalizedString("PRESS_SOURCE_TAGLINE"),
+                onGet: {
+                    showPressSetup = true
+                    return true
+                }
+            )
+            .background(NavigationLink("", destination: PressSetupView(), isActive: $showPressSetup).hidden())
+            NavigationLink(destination: OpdsView { try? Bookshelf.insert($0) }) { Label("SOURCES_OPDS", systemImage: "books.vertical") }
+            NavigationLink(destination: WatchedFolderView()) { Label("FOLDER_TITLE", systemImage: "folder.badge.plus") }
         }
     }
 

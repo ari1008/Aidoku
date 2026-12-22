@@ -915,3 +915,11 @@
 
 "TYPE_PRESS" = "Presse";
 "LOG_ARTICLES" = "Articles de presse lus";
+
+"SOURCES_PRESS_BOOKS" = "Presse, livres et fichiers";
+"SOURCES_OPDS" = "Catalogues de livres (OPDS)";
+"PRESS_SOURCE" = "Journal";
+"PRESS_SOURCE_TAGLINE" = "Suivre les flux RSS d’un journal comme une série";
+"PRESS_FIND_FEEDS" = "Chercher les flux";
+"PRESS_NO_FEED" = "Aucun nouveau flux trouvé à cette adresse. Essayez l’adresse d’un flux RSS.";
+"PRESS_SOURCE_INFO" = "Saisissez l’adresse du site d’un journal ou d’un de ses flux RSS. Recommencez pour ajouter d’autres flux.";

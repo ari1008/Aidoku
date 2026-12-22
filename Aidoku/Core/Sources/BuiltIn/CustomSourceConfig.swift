@@ -14,6 +14,8 @@ enum CustomSourceConfig {
     case komga(KeyNameServer)
     case kavita(KeyNameServer)
     case suwayomi(KeyNameServer)
+    /// The server field holds the feeds.
+    case press(KeyNameServer)
 
     struct KeyNameServer {
         let key: String
@@ -35,6 +37,8 @@ extension CustomSourceConfig {
                 .kavita(key: config.key, name: config.name, server: config.server)
             case let .suwayomi(config):
                 .suwayomi(key: config.key, name: config.name, server: config.server)
+            case let .press(config):
+                .press(key: config.key, name: config.name, channels: config.server)
         }
     }
 }
@@ -85,6 +89,12 @@ extension CustomSourceConfig {
                 let name = try decodeString()
                 let server = try decodeString()
                 self = .suwayomi(.init(key: key, name: name, server: server))
+            // far from the values that Aidoku may add
+            case 100:
+                let key = try decodeString()
+                let name = try decodeString()
+                let server = try decodeString()
+                self = .press(.init(key: key, name: name, server: server))
             default:
                 throw DecodingError.dataCorrupted(.init(
                     codingPath: [],
@@ -117,6 +127,13 @@ extension CustomSourceConfig {
                 }
             case let .suwayomi(config):
                 bytes.append(4)
+                for string in [config.key, config.name, config.server] {
+                    let utf8 = [UInt8](string.utf8)
+                    varInt(UInt64(utf8.count), data: &bytes)
+                    bytes.append(contentsOf: utf8)
+                }
+            case let .press(config):
+                bytes.append(100)
                 for string in [config.key, config.name, config.server] {
                     let utf8 = [UInt8](string.utf8)
                     varInt(UInt64(utf8.count), data: &bytes)
