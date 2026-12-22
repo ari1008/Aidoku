@@ -224,6 +224,22 @@ class TabBarController: UITabBarController {
 }
 
 extension TabBarController {
+    func openShortcut(_ path: String) {
+        loadViewIfNeeded()
+        switch path {
+            case "/library": selectedIndex = 0
+            case "/history": selectedIndex = 2
+            case "/search":
+                if #available(iOS 26.0, *) {
+                    selectedTab = tabs.last
+                } else {
+                    selectedViewController = searchNavigationController
+                }
+            default: return
+        }
+        (selectedViewController as? UINavigationController)?.popToRootViewController(animated: false)
+    }
+
     func search(for query: String) {
         if #available(iOS 26.0, *) {
             selectedTab = tabs.last
