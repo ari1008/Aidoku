@@ -6,5 +6,5 @@
   
 */
 
-"CFBundleDisplayName" = "Aidoku";
-"NSCameraUsageDescription" = "Aidoku uses the camera to scan book barcodes.";
+"NSCameraUsageDescription" = "Liseron uses the camera to scan book barcodes.";
+"CFBundleDisplayName" = "Liseron";
