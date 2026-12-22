@@ -980,3 +980,15 @@
 "SPACE_ALL_SOURCES" = "Search installed sources";
 "SPACE_STACK" = "Book stack · ISBN and UPC";
 "SPACE_DISCOVER" = "Catalog and batch scan";
+
+"TRAVEL" = "Travel and resume";
+"TRAVEL_DRAW" = "What should I read tonight?";
+"TRAVEL_EMPTY" = "No chapters available";
+"TRAVEL_DOWNLOAD" = "Download unread chapters over Wi-Fi";
+"TRAVEL_CLEAR" = "Delete read downloads for selected series";
+"TRAVEL_INFO" = "Limit for all downloads. Keep this screen open. The last download is removed if it exceeds the limit.";
+"TRAVEL_RESUME" = "Choose a volume or chapter";
+"TRAVEL_BACKUP" = "Switch source…";
+"TRAVEL_FULL" = "Storage limit reached";
+"TRAVEL_CHAPTER" = "Chapter number";
+"TRAVEL_LANGUAGE" = "Language";

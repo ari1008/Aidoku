@@ -847,3 +847,15 @@
 "SPACE_ALL_SOURCES" = "Chercher dans les sources";
 "SPACE_STACK" = "Pile de livres · ISBN et UPC";
 "SPACE_DISCOVER" = "Catalogue et scan en pile";
+
+"TRAVEL" = "Voyage et reprise";
+"TRAVEL_DRAW" = "Je lis quoi ce soir ?";
+"TRAVEL_EMPTY" = "Aucun chapitre disponible";
+"TRAVEL_DOWNLOAD" = "Télécharger la suite en Wi-Fi";
+"TRAVEL_CLEAR" = "Effacer les téléchargements lus des séries choisies";
+"TRAVEL_INFO" = "Plafond pour tous les téléchargements. Garde cet écran ouvert. Si le dernier chapitre dépasse le plafond, sa copie est retirée.";
+"TRAVEL_RESUME" = "Choisir un tome ou un chapitre";
+"TRAVEL_BACKUP" = "Changer de source…";
+"TRAVEL_FULL" = "Limite de stockage atteinte";
+"TRAVEL_CHAPTER" = "Numéro de chapitre";
+"TRAVEL_LANGUAGE" = "Langue";
