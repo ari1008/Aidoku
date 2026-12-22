@@ -20,7 +20,8 @@ enum YearInReviewBuilder {
         let result: Result<Input, Error> = await container.performBackgroundTask { context in
             Result {
                 try context.setQueryGenerationFrom(.current) // lock fetches to consistent snapshot
-                let sessions = try fetchSessions(context: context)
+                let rules = HiddenLibrary.load()
+                let sessions = try fetchSessions(context: context).filter { !rules.contains($0.chapterID.mangaIdentifier) }
                 let metadata = try fetchMetadata(for: Set(sessions.map(\.chapterID.mangaIdentifier)), context: context)
                 return (sessions, metadata)
             }

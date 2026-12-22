@@ -915,3 +915,9 @@
 "HOURS_TOTAL" = "hours total";
 "MINUTES_PER_DAY" = "minutes per day";
 "PERFECT" = "Perfect";
+
+"HIDE_SOURCE" = "Hide entire source";
+"HIDE_SERIES" = "Hide series";
+"SHOW_SERIES" = "Show";
+"SHOW_SOURCE" = "Show this source";
+"HIDE_NOTICE" = "Long press the Library title and authenticate to access hidden series. Backups include titles and downloads may remain visible in Files. External tracking will pause.";

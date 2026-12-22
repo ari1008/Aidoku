@@ -782,3 +782,9 @@
 "MONTHLY" = "mensuel(s)";
 "DISPLAY_MODE" = "Mode d'affichage";
 "REMOVE_WORD" = "Retirer le mot";
+
+"HIDE_SOURCE" = "Masquer toute la source";
+"HIDE_SERIES" = "Masquer la série";
+"SHOW_SERIES" = "Afficher";
+"SHOW_SOURCE" = "Afficher cette source";
+"HIDE_NOTICE" = "Appui long sur le titre Bibliothèque pour retrouver les séries après authentification. Les sauvegardes incluent les titres et les téléchargements peuvent rester visibles dans Fichiers. Le suivi externe sera suspendu.";

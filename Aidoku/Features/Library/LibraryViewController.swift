@@ -76,7 +76,10 @@ class LibraryViewController: OldMangaCollectionViewController {
         super.init()
     }
 
+    private lazy var libraryPress = UILongPressGestureRecognizer(target: self, action: #selector(openPrivateLibrary))
+
     override func viewWillAppear(_ animated: Bool) {
+        navigationController?.navigationBar.addGestureRecognizer(libraryPress)
         super.viewWillAppear(animated)
         navigationController?.isToolbarHidden = true
     }
@@ -1428,6 +1431,10 @@ extension LibraryViewController {
             let singleAttributes = mangaInfo.count > 1
                 ? .disabled
                 : UIMenuElement.Attributes()
+
+            if mangaInfo.count == 1 {
+                actions.append(contentsOf: self.hideActions(for: manga.id))
+            }
 
             if let url = manga.url {
                 actions.append(UIMenu(identifier: .share, options: .displayInline, children: [

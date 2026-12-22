@@ -72,6 +72,7 @@ actor TrackerManager {
 
     /// Send chapter read update to logged in trackers.
     func setCompleted(mangaId: MangaIdentifier, chapter: AidokuRunner.Chapter, skipTracker: Tracker? = nil) async {
+        guard !HiddenLibrary.load().contains(mangaId) else { return }
         let chapterNum = chapter.chapterNumber
         let volumeNum = chapter.volumeNumber.flatMap { Int(floor($0)) }
         guard chapterNum != nil || volumeNum != nil else { return }
@@ -199,10 +200,12 @@ actor TrackerManager {
 
     /// Set the page progress for trackers that support it.
     func setProgress(mangaId: MangaIdentifier, chapter: AidokuRunner.Chapter, progress: ChapterReadProgress) async {
+        guard !HiddenLibrary.load().contains(mangaId) else { return }
         await setProgress(mangaId: mangaId, chapters: [chapter], progress: progress)
     }
 
     func setProgress(mangaId: MangaIdentifier, chapters: [AidokuRunner.Chapter], progress: ChapterReadProgress) async {
+        guard !HiddenLibrary.load().contains(mangaId) else { return }
         let trackItems: [TrackItem] = await CoreDataManager.shared.container.performBackgroundTask { context in
             CoreDataManager.shared.getTracks(
                 mangaId: mangaId,
@@ -236,6 +239,7 @@ actor TrackerManager {
 
     /// Register a new track item to a manga and save to the data store.
     func register(tracker: Tracker, manga: AidokuRunner.Manga, item: TrackSearchItem) async {
+        guard !HiddenLibrary.load().contains(manga.identifier) else { return }
         let mangaId = manga.identifier
         let (highestReadNumber, earliestReadDate) = await CoreDataManager.shared.container.performBackgroundTask { context in
             (
@@ -343,6 +347,7 @@ actor TrackerManager {
 
     /// Checks if there is a tracker that can be added to the given manga.
     func hasAvailableTrackers(mangaId: MangaIdentifier) async -> Bool {
+        guard !HiddenLibrary.load().contains(mangaId) else { return false }
         for tracker in Self.trackers {
             let canRegister = tracker.canRegister(mangaId: mangaId)
             if canRegister {
@@ -359,6 +364,7 @@ actor TrackerManager {
         manga: AidokuRunner.Manga,
         chapters: [AidokuRunner.Chapter]? = nil
     ) async {
+        guard !HiddenLibrary.load().contains(manga.identifier) else { return }
         if tracker is PageTracker {
             await syncPageTrackerHistory(
                 tracker: tracker,
@@ -388,6 +394,7 @@ actor TrackerManager {
         manga: AidokuRunner.Manga,
         chapters: [AidokuRunner.Chapter]? = nil
     ) async {
+        guard !HiddenLibrary.load().contains(manga.identifier) else { return }
         let chapters = if let chapters {
             chapters
         } else {
@@ -523,6 +530,7 @@ actor TrackerManager {
 
     /// Add all applicable enhanced trackers to a given manga.
     func bindEnhancedTrackers(manga: AidokuRunner.Manga) async {
+        guard !HiddenLibrary.load().contains(manga.identifier) else { return }
         for tracker in Self.trackers where tracker is EnhancedTracker {
             if tracker.canRegister(mangaId: manga.identifier) {
                 let isTracking = await CoreDataManager.shared.container.performBackgroundTask { context in
@@ -590,6 +598,7 @@ extension TrackerManager {
         chapters: [AidokuRunner.Chapter]? = nil,
         currentHighestRead: Float? = nil
     ) async -> [AidokuRunner.Chapter] {
+        guard !HiddenLibrary.load().contains(manga.identifier) else { return [] }
         guard
             let state = try? await tracker.getState(trackId: trackItem.id),
             case let trackerLastReadChapter = state.lastReadChapter,
@@ -702,6 +711,7 @@ extension TrackerManager {
                 var failures: Set<PageTrackUpdate> = []
 
                 for update in batch {
+                    guard !HiddenLibrary.load().contains(update.chapterId.mangaIdentifier) else { continue }
                     guard let tracker = TrackerManager.getTracker(id: update.trackerId) as? PageTracker else {
                         continue // tracker no longer exists, remove the update
                     }
