@@ -73,7 +73,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    func sceneWillResignActive(_ scene: UIScene) {
+        guard let window, window.rootViewController?.presentedViewController is PrivateNavigationController else { return }
+        contentHideView.frame = window.bounds
+        window.addSubview(contentHideView)
+    }
+
     func sceneDidEnterBackground(_ scene: UIScene) {
+        if let root = window?.rootViewController, root.presentedViewController is PrivateNavigationController {
+            root.dismiss(animated: false)
+        }
         if AppSettings.general.incognitoMode.get() {
             (scene as? UIWindowScene)?.windows.first?.addSubview(contentHideView)
         }

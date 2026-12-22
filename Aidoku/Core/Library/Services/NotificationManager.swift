@@ -39,6 +39,8 @@ actor NotificationManager {
     }
 
     func notifyNewChapters(_ summaries: [NewChaptersSummary]) async {
+        let rules = HiddenLibrary.load()
+        let summaries = summaries.filter { !rules.contains($0.mangaIdentifier) }
         guard !summaries.isEmpty, isEnabled() else { return }
 
         let center = UNUserNotificationCenter.current()

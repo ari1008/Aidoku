@@ -250,10 +250,15 @@ extension LibraryViewModel {
                     )
                 ]
             }
-            guard let libraryObjects = try? context.fetch(request) else {
+            guard let fetchedObjects = try? context.fetch(request) else {
                 return (false, true, pinnedManga, manga, sourceKeys)
             }
 
+            let rules = HiddenLibrary.load()
+            let libraryObjects = fetchedObjects.filter { object in
+                guard let id = object.manga?.identifier else { return false }
+                return !rules.contains(id)
+            }
             let actuallyEmpty = libraryObjects.isEmpty
 
             var ids = Set<MangaIdentifier>()
@@ -696,6 +701,7 @@ extension LibraryViewModel {
     // returns true if library was reloaded
     @discardableResult
     func mangaOpened(mangaId: MangaIdentifier) async -> Bool {
+        guard !HiddenLibrary.load().contains(mangaId) else { return false }
         guard sortMethod == .lastOpened || pinType.needsUpdateOnContentOpen else { return false }
 
         var libraryReloaded = false
@@ -731,6 +737,7 @@ extension LibraryViewModel {
     }
 
     func mangaRead(mangaId: MangaIdentifier) async {
+        guard !HiddenLibrary.load().contains(mangaId) else { return }
         if activeFilters.contains(where: { $0.type == .hasUnread }) {
             // reload library in case all chapters were read and the manga should be filtered
             await loadLibrary()

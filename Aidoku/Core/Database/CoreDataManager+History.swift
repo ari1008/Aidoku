@@ -81,6 +81,7 @@ extension CoreDataManager {
             NSSortDescriptor(key: "chapter.chapter", ascending: false)
         ]
         request.fetchLimit = limit
+        request.predicate = HiddenLibrary.load().visiblePredicate
         request.fetchOffset = offset
         return (try? context.fetch(request)) ?? []
     }
