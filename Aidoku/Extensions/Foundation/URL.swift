@@ -33,8 +33,11 @@ extension URL {
 extension URL {
     func toAidokuFileUrl() -> URL? {
         guard scheme == "aidoku-image" else { return nil }
-        let documentsDirectory = FileManager.default.documentDirectory
         let path = host.map { $0 + self.path } ?? self.path
+        if pathComponents.dropFirst().first == "Covers" {
+            return MangaManager.coversDirectory.appendingPathComponent(lastPathComponent)
+        }
+        let documentsDirectory = FileManager.default.documentDirectory
         return documentsDirectory.appendingPathComponent(path)
     }
 

@@ -41,8 +41,15 @@ extension DownloadsView.ViewModel {
 
     private func visibleDownloads() async -> [DownloadedMangaInfo] {
         let items = await DownloadManager.shared.getAllDownloadedManga()
-        let rules = HiddenLibrary.onScreen()
-        return items.filter { !rules.contains(.init(sourceKey: $0.sourceId, mangaKey: $0.mangaId)) }
+        guard !HiddenMode.isOn else { return items }
+        let rules = HiddenLibrary.load()
+        let sources = await SourceManager.shared.getSourceInfos(sorted: false)
+        let known = Set(sources.filter(HiddenMode.shows).map(\.sourceId))
+        return items.filter { item in
+            guard !rules.contains(.init(sourceKey: item.sourceId, mangaKey: item.mangaId)) else { return false }
+            // outside the library, only the source tells whether the series can show
+            return item.isInLibrary || known.contains(item.sourceId) || !AppSettings.library.hideAdult.get()
+        }
     }
 
     private func size(of items: [DownloadedMangaInfo]) -> String {
@@ -187,13 +194,21 @@ extension DownloadsView.ViewModel {
     }
 
     func deleteAllChapters() {
+        let shown = downloadedManga
         // clear manga in ui
         withAnimation(.easeOut(duration: 0.3)) {
             downloadedManga = []
         }
 
         Task {
-            await DownloadManager.shared.deleteAll()
+            if HiddenMode.isOn {
+                await DownloadManager.shared.deleteAll()
+            } else {
+                // what is hidden must not disappear without being mentioned
+                for manga in shown {
+                    await DownloadManager.shared.deleteChapters(for: manga.mangaIdentifier)
+                }
+            }
         }
     }
 

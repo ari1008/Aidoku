@@ -19,7 +19,8 @@ struct AidokuImportTests {
         }
         try Data("broken".utf8).write(to: backups.appendingPathComponent("zzz.aib"))
 
-        let contents = try AidokuImport.read(aidoku, documents: documents, temporary: root)
+        let downloads = documents.appendingPathComponent("Downloads")
+        let contents = try AidokuImport.read(aidoku, documents: documents, downloads: downloads, temporary: root)
         #expect(contents.files == 1)
         #expect(contents.date == Date(timeIntervalSince1970: 2000))
         #expect(Backup.load(from: try #require(contents.backup))?.name == "new")
@@ -27,9 +28,11 @@ struct AidokuImportTests {
         #expect(manager.fileExists(atPath: chapter.appendingPathComponent("001.png").path))
 
         // a second pass has nothing left to copy, and one folder can be given alone
-        #expect(try AidokuImport.read(aidoku.appendingPathComponent("Downloads"), documents: documents, temporary: root).files == 0)
-        #expect(throws: (any Error).self) { try AidokuImport.read(chapter, documents: documents, temporary: root) }
-        #expect(throws: (any Error).self) { try AidokuImport.read(documents, documents: documents, temporary: root) }
+        #expect(try AidokuImport.read(
+            aidoku.appendingPathComponent("Downloads"), documents: documents, downloads: downloads, temporary: root
+        ).files == 0)
+        #expect(throws: (any Error).self) { try AidokuImport.read(chapter, documents: documents, downloads: downloads, temporary: root) }
+        #expect(throws: (any Error).self) { try AidokuImport.read(documents, documents: documents, downloads: downloads, temporary: root) }
     }
 
     @Test func keepsTheBackupWhenChaptersCannotBeCopied() throws {
@@ -53,14 +56,15 @@ struct AidokuImportTests {
         let file = backups.appendingPathComponent("backup.aib")
         try PropertyListEncoder().encode(Backup(date: Date(timeIntervalSince1970: 1000), name: "kept")).write(to: file)
 
-        let contents = try AidokuImport.read(aidoku, documents: documents, temporary: root)
+        let downloads = documents.appendingPathComponent("Downloads")
+        let contents = try AidokuImport.read(aidoku, documents: documents, downloads: downloads, temporary: root)
         #expect(contents.files == 1)
         #expect(contents.skipped == 1)
         #expect(contents.reason != nil)
         #expect(Backup.load(from: try #require(contents.backup))?.name == "kept")
         #expect(try AidokuImport.readBackup(file, temporary: root).date == Date(timeIntervalSince1970: 1000))
         #expect(throws: AidokuImport.Failure.self) { try AidokuImport.readBackup(locked, temporary: root) }
-        #expect(throws: AidokuImport.Failure.self) { try AidokuImport.read(root, documents: documents, temporary: root) }
+        #expect(throws: AidokuImport.Failure.self) { try AidokuImport.read(root, documents: documents, downloads: downloads, temporary: root) }
     }
 
     @Test func namesTheSourcesABackupNeeds() throws {
@@ -83,5 +87,32 @@ struct AidokuImportTests {
         let backup = try JSONDecoder().decode(Backup.self, from: Data(json.utf8))
         // nothing tells what the last one holds
         #expect(backup.presentable(["test.plain", "test.adult", "test.unknown"]) == ["test.plain"])
+    }
+
+    @Test func movesDownloadsOutOfTheDocuments() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? manager.removeItem(at: root) }
+        let documents = root.appendingPathComponent("Documents"), support = root.appendingPathComponent("Support")
+        func write(_ text: String, _ path: String) throws {
+            let file = documents.appendingPathComponent(path)
+            try manager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: file)
+        }
+        func text(_ path: String) -> String? { try? String(contentsOf: support.appendingPathComponent(path), encoding: .utf8) }
+
+        try write("one", "Downloads/source/series/chapter/001.png")
+        let folder = manager.privateDirectory("Downloads", from: documents, to: support)
+        #expect(folder.path == support.appendingPathComponent("Downloads").path)
+        #expect(text("Downloads/source/series/chapter/001.png") == "one")
+        #expect(!documents.appendingPathComponent("Downloads").exists)
+
+        // files put back by hand join the others, and never replace one
+        try write("two", "Downloads/source/series/other/001.png")
+        try write("changed", "Downloads/source/series/chapter/001.png")
+        _ = manager.privateDirectory("Downloads", from: documents, to: support)
+        #expect(text("Downloads/source/series/other/001.png") == "two")
+        #expect(text("Downloads/source/series/chapter/001.png") == "one")
+        #expect(documents.appendingPathComponent("Downloads/source/series/chapter/001.png").exists)
     }
 }

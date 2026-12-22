@@ -232,7 +232,7 @@ extension SettingsTrackingView {
         var komgaSources: [AidokuRunner.Source] = []
         var kavitaSources: [AidokuRunner.Source] = []
         var suwayomiSources: [AidokuRunner.Source] = []
-        let allSources = await SourceManager.shared.getLoadedSources()
+        let allSources = await SourceManager.shared.getLoadedSources().filter { HiddenMode.shows($0.toInfo()) }
         for source in allSources {
             if source.key.hasPrefix(KomgaSourceRunner.sourceKeyPrefix) {
                 komgaSources.append(source)

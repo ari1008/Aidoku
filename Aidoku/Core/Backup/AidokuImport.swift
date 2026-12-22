@@ -36,10 +36,15 @@ actor AidokuImport {
         // a refusal is not final: the folder may be readable without it, and reading reports the real error
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
-        return try Self.read(folder, documents: FileManager.default.documentDirectory, temporary: FileManager.default.temporaryDirectory)
+        return try Self.read(
+            folder,
+            documents: FileManager.default.documentDirectory,
+            downloads: DownloadManager.directory,
+            temporary: FileManager.default.temporaryDirectory
+        )
     }
 
-    static func read(_ folder: URL, documents: URL, temporary: URL) throws -> Contents {
+    static func read(_ folder: URL, documents: URL, downloads: URL, temporary: URL) throws -> Contents {
         let own = documents.resolvingSymlinksInPath().path
         guard !(folder.resolvingSymlinksInPath().path + "/").hasPrefix(own + "/") else { throw Failure.ownFolder }
         let title = FileManager.default.displayName(atPath: folder.path)
@@ -69,7 +74,9 @@ actor AidokuImport {
             }
             do {
                 contents.files += try ReadingFiles.copyMissing(
-                    from: source, to: documents.appendingPathComponent(name, isDirectory: true), skip: skip
+                    from: source,
+                    to: name == "Downloads" ? downloads : documents.appendingPathComponent(name, isDirectory: true),
+                    skip: skip
                 )
             } catch {
                 skip(error)

@@ -19,13 +19,17 @@ actor ReadingFiles {
             } else {
                 try Self.checkDirectory(remote)
             }
-            let source = direction == .backup ? documents : remote
-            let destination = direction == .backup ? remote : documents
+            let folders = [
+                "Downloads": DownloadManager.directory,
+                "Local": documents.appendingPathComponent("Local", isDirectory: true),
+                "Books": documents.appendingPathComponent("Books", isDirectory: true)
+            ]
             var count = 0
-            for name in ["Downloads", "Local", "Books"] {
-                let input = source.appendingPathComponent(name, isDirectory: true)
+            for (name, local) in folders {
+                let copy = remote.appendingPathComponent(name, isDirectory: true)
+                let (input, output) = direction == .backup ? (local, copy) : (copy, local)
                 guard FileManager.default.fileExists(atPath: input.path) else { continue }
-                count += try Self.copyMissing(from: input, to: destination.appendingPathComponent(name, isDirectory: true))
+                count += try Self.copyMissing(from: input, to: output)
             }
             return count
         }

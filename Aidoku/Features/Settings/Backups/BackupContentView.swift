@@ -29,22 +29,25 @@ struct BackupContentView: View {
                     )
                 }
                 Section {
-                    infoCell(
-                        title: NSLocalizedString("LIBRARY_ENTRIES"),
-                        value: String(backup.counts.library)
-                    )
-                    infoCell(
-                        title: NSLocalizedString("HISTORY"),
-                        value: String(backup.counts.history)
-                    )
-                    infoCell(
-                        title: NSLocalizedString("CHAPTERS"),
-                        value: String(backup.counts.chapters)
-                    )
-                    infoCell(
-                        title: NSLocalizedString("TRACKING"),
-                        value: String(backup.counts.trackItems)
-                    )
+                    // these numbers would say that the library holds more than it shows
+                    if HiddenMode.isOn {
+                        infoCell(
+                            title: NSLocalizedString("LIBRARY_ENTRIES"),
+                            value: String(backup.counts.library)
+                        )
+                        infoCell(
+                            title: NSLocalizedString("HISTORY"),
+                            value: String(backup.counts.history)
+                        )
+                        infoCell(
+                            title: NSLocalizedString("CHAPTERS"),
+                            value: String(backup.counts.chapters)
+                        )
+                        infoCell(
+                            title: NSLocalizedString("TRACKING"),
+                            value: String(backup.counts.trackItems)
+                        )
+                    }
                     infoCell(
                         title: NSLocalizedString("CATEGORIES"),
                         value: String(backup.counts.categories)

@@ -85,6 +85,36 @@ extension FileManager {
         urls(for: .cachesDirectory, in: .userDomainMask)[0]
     }
 
+    /// A folder of the app that the Files app does not show. Earlier versions kept it in the documents, so what is
+    /// still there moves over. If that fails, the old folder stays in use and nothing is lost.
+    func privateDirectory(_ name: String) -> URL {
+        privateDirectory(name, from: documentDirectory, to: applicationSupportDirectory)
+    }
+
+    func privateDirectory(_ name: String, from documents: URL, to support: URL) -> URL {
+        let old = documents.appendingPathComponent(name, isDirectory: true)
+        let new = support.appendingPathComponent(name, isDirectory: true)
+        guard old.exists else { return new }
+        do {
+            try createDirectory(at: support, withIntermediateDirectories: true)
+            try merge(old, into: new)
+        } catch {
+            LogManager.logger.error("Could not move \(name): \(error)")
+            return new.exists ? new : old
+        }
+        return new
+    }
+
+    /// Moves what the destination does not have yet. A file that exists on both sides stays where it is.
+    private func merge(_ source: URL, into destination: URL) throws {
+        guard destination.exists else { return try moveItem(at: source, to: destination) }
+        guard source.isDirectory, destination.isDirectory else { return }
+        for item in try contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
+            try merge(item, into: destination.appendingPathComponent(item.lastPathComponent))
+        }
+        if try contentsOfDirectory(atPath: source.path).isEmpty { try removeItem(at: source) }
+    }
+
     func moveFiles(in sourceDirectory: URL, to destinationDirectory: URL) {
         if !destinationDirectory.exists {
             destinationDirectory.createDirectory()

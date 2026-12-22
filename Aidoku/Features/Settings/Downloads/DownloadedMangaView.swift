@@ -38,21 +38,13 @@ struct DownloadedMangaView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Section {
-                        if viewModel.manga.isInLibrary, let source = SourceManager.shared.store.source(for: viewModel.manga.sourceId) {
+                    if viewModel.manga.isInLibrary, let source = SourceManager.shared.store.source(for: viewModel.manga.sourceId) {
+                        Section {
                             Button {
                                 openMangaView(source: source)
                             } label: {
                                 Label(NSLocalizedString("VIEW_SERIES"), systemImage: "book")
                             }
-                        }
-
-                        Button {
-                            if let url = DownloadManager.shared.getMangaDirectoryUrl(identifier: viewModel.manga.mangaIdentifier) {
-                                UIApplication.shared.open(url)
-                            }
-                        } label: {
-                            Label(NSLocalizedString("VIEW_FILES"), systemImage: "folder")
                         }
                     }
 

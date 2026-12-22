@@ -719,15 +719,16 @@ extension MangaManager {
 
 // MARK: - Detail Editing
 extension MangaManager {
+    static let coversDirectory = FileManager.default.privateDirectory("Covers")
+
     // sets uploaded cover image and returns the new cover url
     func setCover(manga: AidokuRunner.Manga, cover: PlatformImage) async -> String? {
         if manga.isLocal() {
             return await LocalFileManager.shared.setCover(for: manga.key, image: cover)
         }
 
-        // upload cover image to Documents/Covers/id.png
-        let documentsDirectory = FileManager.default.documentDirectory
-        let targetDirectory = documentsDirectory.appendingPathComponent("Covers")
+        // upload cover image to Covers/id.png
+        let targetDirectory = Self.coversDirectory
         let ext = if #available(iOS 17.0, *) {
             "heic"
         } else {

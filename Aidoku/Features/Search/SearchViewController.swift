@@ -282,7 +282,7 @@ class SearchViewController: UIViewController {
     }
 
     private func loadSources() async {
-        sources = await SourceManager.shared.getLoadedSources(sorted: true)
+        sources = await SourceManager.shared.getLoadedSources(sorted: true).filter { HiddenMode.shows($0.toInfo()) }
         hasLoadedSources = true
 
         // ensure filters don't reference removed sources

@@ -25,7 +25,8 @@ import ZIPFoundation
 actor DownloadManager {
     static let shared = DownloadManager()
 
-    static let directory = FileManager.default.documentDirectory.appendingPathComponent("Downloads", isDirectory: true)
+    /// Out of reach of the Files app, which would show what the hidden mode hides.
+    static let directory = FileManager.default.privateDirectory("Downloads")
 
     @MainActor
     private let cache: DownloadCache = .init()
@@ -148,11 +149,6 @@ actor DownloadManager {
                 return .none
             }
         }
-    }
-
-    nonisolated func getMangaDirectoryUrl(identifier: MangaIdentifier) -> URL? {
-        let path = cache.directory(for: identifier).path
-        return URL(string: "shareddocuments://\(path)")
     }
 
     func getCompressedFile(for chapter: ChapterIdentifier) -> URL? {

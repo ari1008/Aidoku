@@ -106,6 +106,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        // takes these folders out of the Files app before anything else runs
+        _ = (DownloadManager.directory, MangaManager.coversDirectory)
+
         UserDefaults.standard.register(
             defaults: [
                 "History.lockHistoryTab": false,
