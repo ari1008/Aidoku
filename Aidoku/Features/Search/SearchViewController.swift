@@ -175,7 +175,11 @@ class SearchViewController: UIViewController {
             }
         )
         scanButton.accessibilityLabel = NSLocalizedString("SCAN_BARCODE")
-        navigationItem.rightBarButtonItem = scanButton
+        let paper = UIBarButtonItem(image: UIImage(systemName: "books.vertical"), primaryAction: UIAction { [weak self] _ in
+            self?.showPaper()
+        })
+        paper.accessibilityLabel = NSLocalizedString("PAPER_LIBRARY")
+        navigationItem.rightBarButtonItems = [scanButton, paper]
 
         searchController.hidesNavigationBarDuringPresentation = true
         searchController.searchBar.delegate = self
@@ -372,22 +376,35 @@ extension SearchViewController {
         present(scannerNavigationController, animated: true)
     }
 
+    private func showPaper(_ volume: PaperVolume? = nil) {
+        present(UIHostingController(rootView: PaperLibraryView(volume: volume)), animated: true)
+    }
+
     private func search(isbn: String) {
+        if let existing = PaperLibraryView.find(isbn) {
+            let alert = UIAlertController(title: NSLocalizedString("PAPER_DUPLICATE"), message: existing.series, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: NSLocalizedString("PAPER_LIBRARY"), style: .default) { [weak self] _ in
+                self?.showPaper(existing)
+            })
+            alert.addAction(UIAlertAction(title: NSLocalizedString("SEARCH"), style: .default) { [weak self] _ in
+                self?.search(for: existing.series)
+            })
+            alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+            present(alert, animated: true)
+            return
+        }
         let appDelegate = UIApplication.shared.appDelegate
         appDelegate?.showLoadingIndicator {
             Task { @MainActor in
-                let titles = await BookLookup.seriesTitles(isbn: isbn)
+                let book = await BookLookup.edition(isbn: isbn)
                 await appDelegate?.hideLoadingIndicator()
-                self.showTitles(titles, isbn: isbn)
+                self.showTitles(book, isbn: isbn)
             }
         }
     }
 
-    private func showTitles(_ titles: [String], isbn: String) {
-        if titles.count == 1 {
-            search(for: titles[0])
-            return
-        }
+    private func showTitles(_ book: BookLookup.Edition, isbn: String) {
+        let titles = book.titles
         let alert = UIAlertController(
             title: NSLocalizedString(titles.isEmpty ? "BOOK_NOT_FOUND" : "CHOOSE_TITLE"),
             message: titles.isEmpty
@@ -395,6 +412,9 @@ extension SearchViewController {
                 : NSLocalizedString("CHOOSE_TITLE_TEXT"),
             preferredStyle: .alert
         )
+        alert.addAction(UIAlertAction(title: NSLocalizedString("PAPER_OWN"), style: .default) { [weak self] _ in
+            self?.showPaper(PaperVolume(isbn: isbn, series: titles.first ?? "", number: book.number ?? 1))
+        })
         for title in titles {
             alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
                 self?.search(for: title)

@@ -917,6 +917,20 @@
 "PERFECT" = "Perfect";
 
 // Barcode scanner
+"PAPER_LIBRARY" = "Paper collection";
+"PAPER_OWN" = "I own this volume";
+"PAPER_DUPLICATE" = "You already own it";
+"PAPER_GAPS" = "Missing volumes";
+"PAPER_IMPORT" = "Import JSON";
+"PAPER_EXPORT" = "Export JSON";
+"PAPER_ERROR" = "Check the volume details or the selected file.";
+"PAPER_SERIES" = "Series";
+"PAPER_NUMBER" = "Volume number";
+"PAPER_LINK" = "Digital series";
+"PAPER_NO_LINK" = "No link";
+"PAPER_LOAN" = "On loan";
+"PAPER_WHO" = "Borrower";
+"PAPER_SINCE" = "Since";
 "SCAN_BARCODE" = "Scan Barcode";
 "SCAN_BARCODE_TEXT" = "Point the camera at the barcode on the back of the book";
 "CAMERA_UNAVAILABLE_TEXT" = "The camera is unavailable. Check that Aidoku can use it in Settings.";

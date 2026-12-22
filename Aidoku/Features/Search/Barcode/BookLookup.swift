@@ -8,22 +8,34 @@
 import Foundation
 
 enum BookLookup {
-    /// Returns possible series titles for an ISBN, the title printed on the scanned edition coming first.
-    static func seriesTitles(isbn: String) async -> [String] {
-        guard isValidISBN(isbn) else { return [] }
-        // the bnf has the best data for french editions, but few others
-        let isFrench = isbn.hasPrefix("9782") || isbn.hasPrefix("97910")
-        let providers: [(String) async -> String?] = isFrench
-            ? [bnfTitle, openLibraryTitle, googleBooksTitle]
-            : [openLibraryTitle, googleBooksTitle, bnfTitle]
+    struct Edition {
+        var titles: [String] = []
+        var number: Int?
+    }
 
+    static func edition(isbn: String) async -> Edition {
+        guard isValidISBN(isbn) else { return Edition() }
+        let french = isbn.hasPrefix("9782") || isbn.hasPrefix("97910")
+        let providers: [(String) async -> Edition] = french
+            ? [bnfTitle, openLibrary, googleBooks]
+            : [openLibrary, googleBooks, bnfTitle]
         for provider in providers {
-            guard !Task.isCancelled else { return [] }
-            if let title = await provider(isbn), !title.isEmpty {
-                return unique([title] + (await alternativeTitles(for: title)))
+            guard !Task.isCancelled else { break }
+            var book = await provider(isbn)
+            if let title = book.titles.first, !title.isEmpty {
+                book.titles = unique([title] + (await alternativeTitles(for: title)))
+                return book
             }
         }
-        return []
+        return Edition()
+    }
+
+    private static func openLibrary(isbn: String) async -> Edition {
+        Edition(titles: [await openLibraryTitle(isbn: isbn)].compactMap { $0 })
+    }
+
+    private static func googleBooks(isbn: String) async -> Edition {
+        Edition(titles: [await googleBooksTitle(isbn: isbn)].compactMap { $0 })
     }
 
     /// Checks that a scanned code is a book number, and not a price code or another product.
@@ -84,7 +96,7 @@ enum BookLookup {
 
 // MARK: - Providers
 extension BookLookup {
-    private static func bnfTitle(isbn: String) async -> String? {
+    private static func bnfTitle(isbn: String) async -> Edition {
         let data = await fetch("https://catalogue.bnf.fr/api/SRU", query: [
             "version": "1.2",
             "operation": "searchRetrieve",
@@ -92,7 +104,9 @@ extension BookLookup {
             "recordSchema": "unimarcxchange",
             "maximumRecords": "1"
         ])
-        return data.flatMap { UnimarcTitleParser().seriesTitle(from: $0) }
+        let parser = UnimarcTitleParser()
+        guard let data, let title = parser.seriesTitle(from: data) else { return Edition() }
+        return Edition(titles: [title], number: parser.number)
     }
 
     private static func openLibraryTitle(isbn: String) async -> String? {
@@ -165,6 +179,10 @@ final class UnimarcTitleParser: NSObject, XMLParserDelegate {
     private var text = ""
     private var subfields: [String: String] = [:]
 
+    private var setNumber: Int?
+    private var seriesNumber: Int?
+    var number: Int? { setNumber ?? seriesNumber }
+
     private var setTitle: String? // 461$t
     private var numberedSeriesTitle: String? // 225$a, only when it has a volume number
     private var mainTitle: String? // 200$a
@@ -209,10 +227,13 @@ final class UnimarcTitleParser: NSObject, XMLParserDelegate {
                 subfields[code] = text.trimmingCharacters(in: .whitespacesAndNewlines)
             }
         } else if elementName == "datafield" {
+            let volume = subfields["v"]?.split(whereSeparator: { !$0.isNumber }).first.flatMap { Int($0) }
             switch tag {
                 case "461":
+                    setNumber = setNumber ?? volume
                     setTitle = setTitle ?? subfields["t"]
                 case "225" where subfields["v"] != nil:
+                    seriesNumber = seriesNumber ?? volume
                     numberedSeriesTitle = numberedSeriesTitle ?? subfields["a"]
                 case "200":
                     mainTitle = mainTitle ?? subfields["a"]
