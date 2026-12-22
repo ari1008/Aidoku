@@ -1024,3 +1024,12 @@
 "PRESS_FULL" = "Load the page text";
 "PRESS_REFRESH_ERROR" = "Feed unavailable";
 "PRESS_ORIGINAL" = "Open the original";
+
+"FOLDER_TITLE" = "Watched folder";
+"FOLDER_CHOOSE" = "Choose a folder";
+"FOLDER_SCAN" = "Import new files";
+"FOLDER_STOP" = "Stop watching";
+"FOLDER_INFO" = "Drop CBZ, ZIP, CBR, PDF and EPUB files in this folder. Liseron imports them when it opens and files them by subfolder, series or newspaper title. Your files are never changed or deleted.";
+"FOLDER_IMPORTED" = "Imported";
+"FOLDER_WAITING" = "Downloading from iCloud";
+"FOLDER_FAILED" = "Not imported";

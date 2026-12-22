@@ -36,7 +36,7 @@ actor VolumeConverter {
     private let manager = FileManager.default
     private let invalid = CocoaError(.fileReadCorruptFile)
 
-    func convert(_ file: URL) async throws {
+    func convert(_ file: URL, as name: VolumeName? = nil) async throws {
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
         let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -51,7 +51,11 @@ actor VolumeConverter {
         let title = file.deletingPathExtension().lastPathComponent
         let archive = root.appendingPathComponent(UUID().uuidString + ".cbz")
         try manager.archiveContents(of: pages, to: archive)
-        try await LocalFileManager.shared.uploadFile(from: archive, mangaName: title, chapterName: title)
+        if let name {
+            try await LocalFileManager.shared.file(archive, as: name)
+        } else {
+            try await LocalFileManager.shared.uploadFile(from: archive, mangaName: title, chapterName: title)
+        }
     }
 
     private func render(_ url: URL, into pages: URL) throws {

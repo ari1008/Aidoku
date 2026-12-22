@@ -891,3 +891,12 @@
 "PRESS_FULL" = "Charger le texte de la page";
 "PRESS_REFRESH_ERROR" = "Flux indisponible";
 "PRESS_ORIGINAL" = "Ouvrir l’original";
+
+"FOLDER_TITLE" = "Dossier surveillé";
+"FOLDER_CHOOSE" = "Choisir un dossier";
+"FOLDER_SCAN" = "Importer les nouveaux fichiers";
+"FOLDER_STOP" = "Ne plus surveiller";
+"FOLDER_INFO" = "Dépose des fichiers CBZ, ZIP, CBR, PDF ou EPUB dans ce dossier. Liseron les importe à l’ouverture et les range par sous-dossier, série ou titre de journal. Tes fichiers ne sont jamais modifiés ni supprimés.";
+"FOLDER_IMPORTED" = "Importés";
+"FOLDER_WAITING" = "En téléchargement depuis iCloud";
+"FOLDER_FAILED" = "Non importés";
