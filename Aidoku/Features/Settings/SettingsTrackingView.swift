@@ -187,7 +187,7 @@ struct SettingsTrackingView: View {
             guard !loadedData else { return }
 
             for tracker in trackers {
-                guard let oauthTracker = tracker as? OAuthTracker else { return }
+                guard let oauthTracker = tracker as? OAuthTracker else { continue }
                 await oauthTracker.oauthClient.loadTokens()
                 let needsRelogin = await oauthTracker.oauthClient.tokens?.askedForRefresh == true
                 if needsRelogin {
@@ -299,7 +299,37 @@ extension SettingsTrackingView {
         }
     }
 
+    /// Metron gives each person a token, created on their account page.
+    func askMetronToken(for tracker: MetronTracker) {
+        let alert = UIAlertController(title: tracker.name, message: NSLocalizedString("METRON_LOGIN_TEXT"), preferredStyle: .alert)
+        alert.addTextField {
+            $0.placeholder = NSLocalizedString("METRON_TOKEN")
+            $0.isSecureTextEntry = true
+        }
+        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
+        alert.addAction(UIAlertAction(title: NSLocalizedString("LOGIN"), style: .default) { [weak alert] _ in
+            let token = (alert?.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !token.isEmpty else { return }
+            Task { @MainActor in
+                loadingTrackerId = tracker.id
+                defer { loadingTrackerId = nil }
+                do {
+                    try await tracker.login(token: token)
+                    if let index = trackers.firstIndex(where: { $0.id == tracker.id }) { trackers[index] = tracker }
+                    NotificationCenter.default.post(name: .updateTrackers, object: nil)
+                } catch {
+                    LogManager.logger.error("Metron login failed: \(error)")
+                    UIApplication.shared.appDelegate?.presentAlert(
+                        title: tracker.name, message: NSLocalizedString("METRON_LOGIN_FAILED")
+                    )
+                }
+            }
+        })
+        UIApplication.shared.appDelegate?.visibleViewController?.present(alert, animated: true)
+    }
+
     func login(to tracker: Tracker) async {
+        if let tracker = tracker as? MetronTracker { return askMetronToken(for: tracker) }
         if let tracker = tracker as? OAuthTracker {
             guard let url = await tracker.getAuthenticationUrl() else { return }
             let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "aidoku") { callbackURL, error in

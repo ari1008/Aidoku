@@ -86,7 +86,7 @@ struct CatalogueView: View {
     @State private var publisher = false
     @State private var camera = false
     @State private var codes: [String] = []
-    @State private var token = ""
+    @State private var token = MetronToken.load() ?? ""
     @State private var results: [String] = []
     @State private var busy = false
     @State private var message = ""

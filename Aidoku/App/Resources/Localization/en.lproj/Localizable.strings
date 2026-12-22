@@ -1038,3 +1038,6 @@
 "PANEL_VIEW_TEXT" = "In paged modes, tapping zooms on each panel before turning the page.";
 
 "LOG_CHAPTERS %lld" = "+ %lld in the app";
+
+"METRON_LOGIN_TEXT" = "Paste the API token created on your metron.cloud account page. It stays in this device's Keychain.";
+"METRON_LOGIN_FAILED" = "Metron did not accept this token, or could not be reached.";
