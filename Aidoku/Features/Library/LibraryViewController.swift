@@ -1236,6 +1236,7 @@ extension LibraryViewController {
 
         moreBarButton.menu = UIMenu(
             children: [
+                typeMenu(),
                 UIMenu(options: .displayInline, children: [selectAction]),
                 UIMenu(options: .displayInline, children: layoutActions),
                 UIMenu(options: .displayInline, children: [sortMenu, filterMenu])
@@ -1425,6 +1426,10 @@ extension LibraryViewController {
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ -> UIMenu? in
             var actions: [UIMenuElement] = []
+            if mangaInfo.count == 1 {
+                actions.append(self.typeMenu(for: manga.id))
+                actions.append(self.typeMenu(for: manga.id, source: true))
+            }
             let singleAttributes = mangaInfo.count > 1
                 ? .disabled
                 : UIMenuElement.Attributes()

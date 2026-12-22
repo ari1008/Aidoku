@@ -591,6 +591,16 @@
 "NEWEST_FIRST" = "Plus récent en premier";
 "HIGHEST_FIRST" = "Mieux noté en premier";
 "LOWEST_FIRST" = "Moins noté en premier";
+"TYPE_MANGA" = "Manga";
+"TYPE_WEBTOON" = "Webtoon";
+"TYPE_COMIC" = "Comics";
+"TYPE_BANDEDESSINEE" = "BD";
+"TYPE_UNDEFINED" = "Non défini";
+"DEFAULT_SOURCE_TYPE" = "Type par défaut de la source";
+"SERIES_TYPE" = "Type de série";
+"FILTER_SERIES_TYPE" = "Filtrer par type";
+"ALL_TYPES" = "Tous les types";
+"TYPE_AUTO" = "Automatique";
 "LAYOUT_GRID" = "Grille";
 "LAYOUT_LIST" = "Liste";
 "PROCESSING_ENTRIES" = "Traitement des entrées…";
