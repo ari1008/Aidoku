@@ -5,7 +5,7 @@ import Foundation
 /// Tracks on the device the series that no public service covers.
 final class LocalTracker: EnhancedTracker {
     static let trackerId = "liseron"
-    private static let types: Set<SeriesType> = [.comic, .bandeDessinee]
+    private static let types: Set<SeriesType> = [.comic, .bandeDessinee, .press]
 
     let id = LocalTracker.trackerId
     var name: String { NSLocalizedString("LOCAL_TRACKING") }

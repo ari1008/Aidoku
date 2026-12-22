@@ -1,7 +1,7 @@
 import Foundation
 
 enum SeriesType: String, Codable, CaseIterable {
-    case manga, webtoon, comic, bandeDessinee, undefined
+    case manga, webtoon, comic, bandeDessinee, press, undefined
 
     var title: String { NSLocalizedString("TYPE_" + rawValue.uppercased(), comment: "") }
 }
@@ -22,6 +22,14 @@ struct SeriesTypes: Codable, Equatable {
             case 1: return .manga
             default: return .undefined
         }
+    }
+
+    /// Files a newly imported series as press, unless the person chose a type for it.
+    static func markPress(_ id: MangaIdentifier, in defaults: UserDefaults = .standard) throws {
+        var types = load(from: defaults)
+        guard types.series[id] == nil else { return }
+        types.series[id] = .press
+        try types.save(to: defaults)
     }
 
     private static let key = "Library.seriesTypes.v1"

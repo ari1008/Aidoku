@@ -81,6 +81,7 @@ private struct ReadingJournal: View {
     @State private var issue = ""
     @State private var rating = 5
     @State private var chapters: [SeriesType: Int] = [:]
+    @State private var articles = 0
     @State private var busy = false
     @State private var status = ""
     @State private var exporting = false
@@ -125,6 +126,11 @@ private struct ReadingJournal: View {
                         Text("LOG_CHAPTERS \(chapters[kind] ?? 0)").foregroundColor(.secondary)
                     }
                 }
+                HStack {
+                    Text("LOG_ARTICLES")
+                    Spacer()
+                    Text(String(articles))
+                }
                 Text("PAPER_LIBRARY") + Text(" · \(annual.filter(\.paper).count)")
                 ForEach(annual) { entry in
                     VStack(alignment: .leading) {
@@ -153,7 +159,10 @@ private struct ReadingJournal: View {
             }
         }
         .navigationTitle("SPACE_LOG")
-        .task(id: year) { chapters = await ReadingLog.chapters(in: year) }
+        .task(id: year) {
+            articles = PressStore().library.openedByYear?[year] ?? 0
+            chapters = await ReadingLog.chapters(in: year)
+        }
         .fileExporter(isPresented: $exporting, document: document, contentType: format, defaultFilename: "Liseron") {
             if case .failure = $0 { status = NSLocalizedString("PAPER_ERROR") }
         }

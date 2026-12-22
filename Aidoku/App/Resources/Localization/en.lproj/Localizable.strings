@@ -1043,5 +1043,8 @@
 "METRON_LOGIN_FAILED" = "Metron did not accept this token, or could not be reached.";
 
 "LOCAL_TRACKING" = "On-device tracking";
-"LOCAL_TRACKING_EMPTY" = "Series marked as comics or Franco-Belgian comics are tracked here once they are in the library.";
+"LOCAL_TRACKING_EMPTY" = "Comics, Franco-Belgian comics and newspapers are tracked here once they are in the library.";
 "LOCAL_VOLUME %lld" = "Vol. %lld";
+
+"TYPE_PRESS" = "Press";
+"LOG_ARTICLES" = "Press articles read";

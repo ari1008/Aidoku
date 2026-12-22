@@ -19,4 +19,18 @@ struct SeriesTypesTests {
         try types.save(to: defaults)
         #expect(SeriesTypes.load(from: defaults) == types)
     }
+
+    @Test func pressKeepsTheChosenType() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let id = MangaIdentifier(sourceKey: "local", mangaKey: "le monde")
+        try SeriesTypes.markPress(id, in: defaults)
+        #expect(SeriesTypes.load(from: defaults).override(for: id) == .press)
+        var types = SeriesTypes.load(from: defaults)
+        types.series[id] = .comic
+        try types.save(to: defaults)
+        try SeriesTypes.markPress(id, in: defaults)
+        #expect(SeriesTypes.load(from: defaults).override(for: id) == .comic)
+    }
 }

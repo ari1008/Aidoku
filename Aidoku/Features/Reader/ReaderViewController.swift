@@ -166,7 +166,7 @@ class ReaderViewController: BaseObservingViewController {
         let viewer: AidokuRunner.Viewer = switch SeriesTypes.load().override(for: manga.identifier) {
             case .manga: .rightToLeft
             case .webtoon: .webtoon
-            case .comic, .bandeDessinee: .leftToRight
+            case .comic, .bandeDessinee, .press: .leftToRight
             default: manga.viewer
         }
         self.defaultReadingMode = switch viewer {

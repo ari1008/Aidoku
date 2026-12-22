@@ -6,6 +6,8 @@ struct VolumeName: Equatable {
     let title: String
     var volume: Float?
     var chapter: Float?
+    /// The file is named after a date, as newspapers are.
+    var dated = false
 
     /// - Parameter path: Path components relative to the watched folder, file name included.
     init?(path: [String]) {
@@ -22,6 +24,7 @@ struct VolumeName: Equatable {
         }
         if let issue {
             chapter = issue.number
+            dated = true
         } else {
             volume = LocalFileNameParser.getMangaVolumeNumber(from: title)
             chapter = LocalFileNameParser.getMangaChapterNumber(from: title)
@@ -156,5 +159,6 @@ extension LocalFileManager {
             from: archive, mangaId: exists ? id : nil, mangaName: name.series, chapterName: name.title,
             volume: name.volume, chapter: name.chapter
         )
+        if name.dated { try SeriesTypes.markPress(MangaIdentifier(sourceKey: LocalSourceRunner.sourceKey, mangaKey: id)) }
     }
 }
