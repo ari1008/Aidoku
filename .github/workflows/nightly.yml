@@ -3,6 +3,7 @@ name: Build Liseron ipa
 on:
   push:
     branches: [liseron]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:

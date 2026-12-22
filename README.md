@@ -1,47 +1,50 @@
-# Aidoku
+# Liseron
 
-A free and open source manga reading application for iOS, iPadOS, and macOS.
+Une application de lecture pour iPhone et iPad : mangas, comics, BD, livres et presse.
 
-<p>
-	<img src="https://raw.githubusercontent.com/Aidoku/Website/refs/heads/main/static/images/library-noframe.png" width="25%" alt="Library">
-	<img src="https://raw.githubusercontent.com/Aidoku/Website/refs/heads/main/static/images/source-noframe.png" width="25%" alt="Source">
-	<img src="https://raw.githubusercontent.com/Aidoku/Website/refs/heads/main/static/images/reader-noframe.png" width="25%" alt="Reader">
-</p>
+> **Liseron est un fork personnel et non officiel d'[Aidoku](https://github.com/Aidoku/Aidoku)**, l'application libre créée par [Skittyblock](https://github.com/Skittyblock) et ses contributeurs. L'essentiel du code vient d'eux. Le projet Aidoku n'est pas responsable de Liseron : merci de ne pas lui signaler les problèmes rencontrés ici.
 
-## Features
+## Ce qui vient d'Aidoku
 
-- No ads
-- Local file reading (CBZ)
-- Built-in reading service providers (Komga, Kavita, Suwayomi)
-- WASM external source system
-- Downloads
-- Tracker integration (AniList, MyAnimeList, etc.)
-- OCR dictionary lookup
+- La lecture de mangas, sans publicité, et les fichiers locaux
+- Le système de sources externes
+- Komga, Kavita et Suwayomi
+- Les téléchargements et les sauvegardes
+- Le suivi avec AniList, MyAnimeList et d'autres services
+- Le dictionnaire par reconnaissance de texte
+
+## Ce que Liseron ajoute
+
+- **Presse** : un journal s'ajoute comme une source, à partir de l'adresse de son site ou de son flux RSS
+- **Livres** : lecture des EPUB et catalogues OPDS
+- **Comics et BD** : types de séries, lecture case par case, suivi avec Metron ou directement dans l'application
+- **Bibliothèque papier** : ajout par code-barres
+- **Espace caché** : les séries que leur source classe comme adultes y sont rangées automatiquement
+- **Import depuis Aidoku** : bibliothèque, historique, listes de sources et téléchargements
+- **Dossier surveillé, journal et bilan de lecture, widgets**
+
+Certaines de ces fonctions sont récentes et encore peu testées. Aucune source ni aucun contenu n'est fourni avec l'application.
 
 ## Installation
 
-For detailed installation instructions, check out [the website](https://aidoku.app).
+1. Ouvrir la dernière exécution réussie de [Build Liseron ipa](../../actions/workflows/nightly.yml?query=branch%3Aliseron+is%3Asuccess). Il faut être connecté à GitHub.
+2. Télécharger le fichier `.ipa` dans la partie « Artifacts ». GitHub le supprime au bout d'un certain temps ; il suffit alors de relancer le workflow.
+3. L'installer avec un outil de sideloading, qui le signe avec votre propre compte.
 
-### TestFlight
+L'IPA n'est pas signé et ne contient aucun certificat. Liseron demande iOS 15 ou plus récent et s'installe à côté d'Aidoku. La synchronisation iCloud peut ne pas fonctionner après un sideloading.
 
-To join the TestFlight, you will need to join the [Aidoku Discord](https://discord.gg/kh2PYT8V8d).
+## Compiler
 
-### AltStore
+Il faut Xcode 27. Le projet et le schéma s'appellent toujours `Aidoku`, pour suivre plus facilement le projet d'origine.
 
-We have an AltStore repo that contains the latest releases ipa. You can copy the [direct source URL](https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json) and paste it into AltStore. Note that AltStore PAL is not supported.
+```bash
+scripts/package-ios.sh
+```
 
-### Manual Installation
+La branche `liseron` contient l'application complète. La branche `main` reste identique à celle d'Aidoku. Les vérifications sont décrites dans [VALIDATION.md](VALIDATION.md).
 
-The latest ipa file will always be available from the [releases page](https://github.com/Aidoku/Aidoku/releases). Nightly ipas are also built on each commit, but it's not recommended to use these since they may have in-progress changes that could cause issues when updating later.
+## Licence
 
-## Contributing
+Comme Aidoku, Liseron est distribué sous [GPLv3](LICENSE). Les traductions d'Aidoku sont sous [Apache 2.0](https://spdx.org/licenses/Apache-2.0.html). Les bibliothèques ajoutées gardent leurs licences, jointes à l'application.
 
-Aidoku is still in a beta phase, and there are a lot of planned features and fixes. If you're interested in contributing, I'd first recommend checking with me on [Discord](https://discord.gg/kh2PYT8V8d) in the app development channel.
-
-This repo (excluding translations) is licensed under [GPLv3](https://github.com/Aidoku/Aidoku/blob/main/LICENSE), but contributors must also sign the project [CLA](https://gist.github.com/Skittyblock/893952ff23f0df0e5cd02abbaddc2be9). Essentially, this just gives me (Skittyblock) the ability to distribute Aidoku via TestFlight/the App Store, but others must obtain an exception from me in order to do the same. Otherwise, GPLv3 applies and this code can be used freely as long as the modified source code is made available.
-
-### Translations
-
-Interested in translating Aidoku? We use [Weblate](https://hosted.weblate.org/engage/aidoku/) to crowdsource translations, so anyone can create an account and contribute!
-
-Translations are licensed separately from the app code, under [Apache 2.0](https://spdx.org/licenses/Apache-2.0.html).
+Pour soutenir ou améliorer l'application d'origine, rendez-vous sur [le dépôt d'Aidoku](https://github.com/Aidoku/Aidoku) ou sur [aidoku.app](https://aidoku.app).
