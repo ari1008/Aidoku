@@ -51,7 +51,7 @@ private extension UIView {
     }
 }
 
-private extension HiddenLibrary {
+extension HiddenLibrary {
     @MainActor func commitVisibility() {
         do {
             try save()
@@ -147,6 +147,7 @@ private final class PrivateLibraryController: UITableViewController {
         let action = UIContextualAction(style: .normal, title: NSLocalizedString("SHOW_SERIES")) { [weak self] _, _, done in
             var rules = HiddenLibrary.load()
             rules.series.remove(id)
+            AdultContent.keepShown(id)
             rules.commitVisibility()
             done(true)
             self?.reload()

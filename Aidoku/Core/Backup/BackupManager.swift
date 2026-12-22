@@ -666,6 +666,8 @@ extension BackupManager {
             }
         }.value
 
+        await AdultContent.hide()
+
         return backupError == nil
     }
 

@@ -77,6 +77,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             } catch {
                 LogManager.logger.error("Failed to scan the watched folder: \(error)")
             }
+            await AdultContent.hide()
         }
     }
 
