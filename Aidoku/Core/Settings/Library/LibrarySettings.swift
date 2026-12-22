@@ -21,6 +21,7 @@ struct LibrarySettings: Sendable {
             downloadedChapterBadges,
             pinTitles,
             lockLibrary,
+            hideAdult,
             currentCategory,
             defaultCategory,
             lockedCategories,
@@ -48,6 +49,7 @@ struct LibrarySettings: Sendable {
     let downloadedChapterBadges = SettingsKey<Bool>("Library.downloadedChapterBadges", default: true)
     let pinTitles = SettingsKey<String>("Library.pinTitles", default: LibraryViewModel.PinType.none.rawValue)
     let lockLibrary = SettingsKey<Bool>("Library.lockLibrary", default: false)
+    let hideAdult = SettingsKey<Bool>("Library.hideAdult", default: true)
 
     let currentCategory = SettingsKey<String?>("Library.currentCategory")
     let defaultCategory = SettingsKey<String?>("Library.defaultCategory")

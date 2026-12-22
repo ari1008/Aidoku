@@ -1068,3 +1068,6 @@
 "AIDOKU_RESTORE_WARNING" = "The library and history in Liseron are replaced by those of the backup. Books and press stay as they are.";
 "AIDOKU_NO_BACKUP" = "No backup in this folder. Create one in Aidoku, then choose the folder again.";
 "AIDOKU_FAILED" = "Import failed. Check that you chose the Aidoku folder and that there is enough free space.";
+
+"HIDE_ADULT" = "Hide adult series automatically";
+"HIDE_ADULT_NOTICE" = "Series that their source describes as adult were moved to the hidden space. Press and hold the Library title to find them. To bring one back for good, swipe it there. This can be turned off in Settings, under Library.";

@@ -935,3 +935,6 @@
 "AIDOKU_RESTORE_WARNING" = "La bibliothèque et l’historique de Liseron sont remplacés par ceux de la sauvegarde. Les livres et la presse ne changent pas.";
 "AIDOKU_NO_BACKUP" = "Aucune sauvegarde dans ce dossier. Créez-en une dans Aidoku, puis choisissez à nouveau le dossier.";
 "AIDOKU_FAILED" = "L’import a échoué. Vérifiez que vous avez choisi le dossier Aidoku et qu’il reste assez d’espace libre.";
+
+"HIDE_ADULT" = "Masquer les séries adultes automatiquement";
+"HIDE_ADULT_NOTICE" = "Les séries que leur source classe comme adultes ont été rangées dans l’espace caché. Appuyez longuement sur le titre Bibliothèque pour les retrouver. Pour en ressortir une définitivement, balayez-la. Cette option se désactive dans Réglages, Bibliothèque.";
