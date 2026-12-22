@@ -15,6 +15,7 @@ struct AutomaticBackupsView: View {
     var body: some View {
         PlatformNavigationStack {
             List {
+                BackupFolderSection()
                 Section {
                     toggle(key: AppSettings.backups.autoBackups.enabled.key, title: NSLocalizedString("AUTOMATIC_BACKUPS"))
 
