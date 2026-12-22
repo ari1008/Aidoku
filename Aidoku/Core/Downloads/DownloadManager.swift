@@ -349,10 +349,10 @@ extension DownloadManager {
 // MARK: - Downloads UI Support
 extension DownloadManager {
     /// Get all downloaded manga with metadata from CoreData if available
-    func getAllDownloadedManga() async -> [DownloadedMangaInfo] {
+    func getAllDownloadedManga(refresh: Bool = false) async -> [DownloadedMangaInfo] {
         // Return cached result if still valid
         let now = Date()
-        if now.timeIntervalSince(lastCacheUpdate) < cacheValidityDuration {
+        if !refresh, now.timeIntervalSince(lastCacheUpdate) < cacheValidityDuration {
             return downloadedMangaCache
         }
 

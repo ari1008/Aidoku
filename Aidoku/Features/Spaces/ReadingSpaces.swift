@@ -1,4 +1,5 @@
 import SwiftUI
+import AidokuRunner
 import UniformTypeIdentifiers
 import UserNotifications
 
@@ -16,7 +17,8 @@ struct SpaceDocument: FileDocument {
 }
 
 struct ReadingSpaces: View {
-    let open: (URL) -> Void
+    let read: (TravelSeries, AidokuRunner.Chapter) -> Void
+    let migrate: (TravelSeries) -> Void
     let search: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -24,6 +26,9 @@ struct ReadingSpaces: View {
         NavigationView {
             List {
                 Section("SPACE_BUBBLES") {
+                    NavigationLink(destination: TravelView(read: read, migrate: migrate)) {
+                        Label("TRAVEL", systemImage: "suitcase")
+                    }
                     NavigationLink(destination: CatalogueView(search: search)) { Label("SPACE_DISCOVER", systemImage: "barcode") }
                     NavigationLink(destination: ReadingJournal()) { Label("SPACE_LOG", systemImage: "book.closed") }
                     NavigationLink(destination: PublicationReminder()) { Label("SPACE_DATE", systemImage: "bell") }
@@ -39,8 +44,19 @@ struct ReadingSpaces: View {
 extension LibraryViewController {
     func spacesAction() -> UIAction {
         UIAction(title: NSLocalizedString("SPACE_HOME"), image: UIImage(systemName: "square.grid.2x2")) { [weak self] _ in
-            let spaces = ReadingSpaces { url in
-                self?.dismiss(animated: true) { UIApplication.shared.appDelegate?.handleUrl(url: url) }
+            let spaces = ReadingSpaces { item, chapter in
+                self?.dismiss(animated: true) {
+                    guard !HiddenLibrary.load().contains(item.id) else { return }
+                    let controller = MangaViewController(
+                        manga: item.manga, parent: self, chapterKey: chapter.key, openAction: .read
+                    )
+                    self?.navigationController?.pushViewController(controller, animated: true)
+                }
+            } migrate: { item in
+                self?.dismiss(animated: true) {
+                    let view = MigrateSelectDestinationView(selectedSeries: [item.manga])
+                    self?.present(SwiftUINavigationViewController(rootView: view), animated: true)
+                }
             } search: { query in
                 self?.dismiss(animated: true) { (self?.tabBarController as? TabBarController)?.search(for: query) }
             }
