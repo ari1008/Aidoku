@@ -74,7 +74,8 @@ struct MangaView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
 
-                    Button(NSLocalizedString("TRAVEL_BACKUP"), action: migrate)
+                    Button(NSLocalizedString("TRAVEL_BACKUP")) { migrate(to: []) }
+                        .foregroundColor(.accentColor)
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -598,9 +599,13 @@ extension MangaView {
     }
 
     func migrate() {
+        migrate(to: viewModel.source.flatMap { [$0.toInfo()] } ?? [])
+    }
+
+    func migrate(to sources: [SourceInfo]) {
         let migrateView = MigrateSelectDestinationView(
             selectedSeries: [viewModel.manga],
-            selectedSources: viewModel.source.flatMap { [$0.toInfo()] } ?? []
+            selectedSources: sources
         )
         path.present(SwiftUINavigationViewController(rootView: migrateView))
     }
