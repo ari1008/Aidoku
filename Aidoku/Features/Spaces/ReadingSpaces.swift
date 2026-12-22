@@ -26,6 +26,7 @@ struct ReadingSpaces: View {
         NavigationView {
             List {
                 NavigationLink(destination: Bookshelf()) { Label("SPACE_BOOKS", systemImage: "book") }
+                NavigationLink(destination: PressView()) { Label("SPACE_PRESS", systemImage: "newspaper") }
                 Section("SPACE_BUBBLES") {
                     LocalVolumeImport()
                     NavigationLink(destination: TravelView(read: read, migrate: migrate)) {

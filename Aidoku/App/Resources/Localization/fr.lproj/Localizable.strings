@@ -880,3 +880,14 @@
 "EPUB_SERIF" = "Police à empattements";
 
 "OPDS_BACK" = "Catalogue précédent";
+
+"SPACE_PRESS" = "Presse";
+"PRESS_FEEDS" = "Flux";
+"PRESS_ADD" = "Ajouter un flux";
+"PRESS_FOLLOWED" = "Recherches enregistrées";
+"PRESS_KEYWORDS" = "Mots-clés";
+"PRESS_UNREAD_ONLY" = "Non lus seulement";
+"PRESS_EMPTY" = "Aucun article";
+"PRESS_FULL" = "Charger le texte de la page";
+"PRESS_REFRESH_ERROR" = "Flux indisponible";
+"PRESS_ORIGINAL" = "Ouvrir l’original";

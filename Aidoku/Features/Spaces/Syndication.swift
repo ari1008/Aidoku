@@ -6,10 +6,14 @@ struct FeedItem: Codable, Identifiable {
     let url: URL
     let body: String
     var acquisition = false
+    var date: Date?
     var id: String { url.absoluteString }
 }
 
 final class Syndication: NSObject, XMLParserDelegate {
+    private static let kept: Set = [
+        "title", "description", "summary", "content", "encoded", "link", "pubDate", "published", "updated", "date"
+    ]
     private var entries: [FeedItem] = []
     private var fields: [String: String] = [:]
     private var active = false
@@ -33,6 +37,21 @@ final class Syndication: NSObject, XMLParserDelegate {
         return try Syndication(base: response.url ?? url, catalogue: catalogue).parse(data)
     }
 
+    static func date(_ text: String) -> Date? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let iso = ISO8601DateFormatter()
+        if let date = iso.date(from: text) { return date }
+        iso.formatOptions.insert(.withFractionalSeconds)
+        if let date = iso.date(from: text) { return date }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz"] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: text) { return date }
+        }
+        return nil
+    }
+
     func parse(_ data: Data) throws -> [FeedItem] {
         let parser = XMLParser(data: data)
         parser.shouldProcessNamespaces = true
@@ -53,7 +72,8 @@ final class Syndication: NSObject, XMLParserDelegate {
             link = nil
             epub = nil
         }
-        guard active else { return }
+        // media:title and media:description would otherwise be appended to the article's own fields
+        guard active, namespaceURI != "http://search.yahoo.com/mrss/" else { return }
         if name == "link", let href = attributes["href"] {
             let rel = attributes["rel"] ?? "alternate"
             let type = attributes["type"] ?? ""
@@ -63,7 +83,7 @@ final class Syndication: NSObject, XMLParserDelegate {
                 link = href
             }
         }
-        if ["title", "description", "summary", "content", "encoded", "link"].contains(name) { field = name }
+        if Self.kept.contains(name) { field = name }
     }
 
     func parser(_ parser: XMLParser, foundCharacters string: String) {
@@ -72,7 +92,7 @@ final class Syndication: NSObject, XMLParserDelegate {
     }
 
     func parser(_ parser: XMLParser, foundCDATA block: Data) {
-        self.parser(parser, foundCharacters: String(decoding: block, as: UTF8.self))
+        self.parser(parser, foundCharacters: String(bytes: block, encoding: .utf8) ?? "")
     }
 
     func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
@@ -86,7 +106,8 @@ final class Syndication: NSObject, XMLParserDelegate {
         let body = (try? SwiftSoup.parseBodyFragment(html).text()) ?? ""
         entries.append(FeedItem(
             title: title.trimmingCharacters(in: .whitespacesAndNewlines), url: url,
-            body: String(body.prefix(100_000)), acquisition: epub != nil
+            body: String(body.prefix(100_000)), acquisition: epub != nil,
+            date: (fields["pubDate"] ?? fields["published"] ?? fields["updated"] ?? fields["date"]).flatMap(Self.date)
         ))
     }
 }
