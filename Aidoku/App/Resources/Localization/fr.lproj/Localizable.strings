@@ -381,6 +381,7 @@
 "INVALID_URL" = "URL invalide";
 "INVALID_URL_TEXT" = "L'URL de cette source n'est pas valide.";
 "MORE_BARBUTTON" = "Plus";
+"SOURCE_UNAVAILABLE_SEARCH" = "Source en panne";
 "RETRY" = "Réessayer";
 "NO_RESULT" = "Aucun résultat";
 "UNIMPLEMENTED" = "Non mis en œuvre";

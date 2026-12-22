@@ -119,7 +119,7 @@ extension BookLookup {
     }
 
     /// Finds the english and romaji titles, since sources in another language won't know the scanned one.
-    private static func alternativeTitles(for title: String) async -> [String] {
+    static func alternativeTitles(for title: String) async -> [String] {
         struct Response: Decodable {
             struct Content: Decodable {
                 struct Media: Decodable {

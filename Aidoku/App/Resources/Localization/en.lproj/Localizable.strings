@@ -191,6 +191,7 @@
 "INVALID_URL" = "Invalid URL";
 "INVALID_URL_TEXT" = "The URL for this source is invalid.";
 "MORE_BARBUTTON" = "More";
+"SOURCE_UNAVAILABLE_SEARCH" = "Source unavailable";
 "RETRY" = "Retry";
 "RESTART" = "Restart";
 "NO_RESULT" = "No Result";
