@@ -649,6 +649,10 @@
 "ZONE_L_SHAPED" = "Forme en L";
 "INVERT_TAP_ZONES" = "Inverser les zones d'interaction";
 "LIBRARY_ENTRIES" = "Contenu de la bibliothèque";
+"FILES_COPY" = "Copier téléchargements et fichiers locaux";
+"FILES_RESTORE" = "Restaurer les fichiers manquants";
+"FILES_COPIED_%i" = "%i fichiers copiés. Relance l’app après restauration.";
+"FILES_NOTICE" = "Les titres masqués sont inclus. Arrête les téléchargements en cours. Seuls les fichiers manquants sont copiés. Prévois assez de stockage.";
 "BACKUP_FOLDER_PICK" = "Choisir un dossier dans Fichiers";
 "BACKUP_FOLDER_STOP" = "Arrêter les copies";
 "BACKUP_FOLDER_FAILED" = "Accès impossible. Choisis à nouveau le dossier.";

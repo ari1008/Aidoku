@@ -703,6 +703,10 @@
 "NAME" = "Name";
 "DATE" = "Date";
 "BACKUP_INFO_TITLE" = "Backup Info";
+"FILES_COPY" = "Copy downloads and local files";
+"FILES_RESTORE" = "Restore missing files";
+"FILES_COPIED_%i" = "%i files copied. Restart the app after restoring.";
+"FILES_NOTICE" = "This includes hidden titles. Stop active downloads first. Only missing files are copied. The folder may use significant storage.";
 "BACKUP_FOLDER_PICK" = "Choose a folder in Files";
 "BACKUP_FOLDER_STOP" = "Stop copying";
 "BACKUP_FOLDER_FAILED" = "Access failed. Select the folder again.";
