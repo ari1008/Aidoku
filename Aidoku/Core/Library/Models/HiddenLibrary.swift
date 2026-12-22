@@ -8,6 +8,7 @@ struct HiddenLibrary: Codable, Hashable, Sendable {
         sources.contains(id.sourceKey) || series.contains(id)
     }
 
+    static let changed = Notification.Name("Library.visibilityChanged")
     static let key = "Library.hidden.v1"
 
     static func load(from defaults: UserDefaults = .standard) -> Self {

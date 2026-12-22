@@ -59,6 +59,7 @@ private extension HiddenLibrary {
             LogManager.logger.error("Could not save library visibility")
             return
         }
+        NotificationCenter.default.post(name: HiddenLibrary.changed, object: nil)
         NotificationCenter.default.post(name: .updateLibrary, object: nil)
         NotificationCenter.default.post(name: .updateHistory, object: nil)
         Task {

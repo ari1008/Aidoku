@@ -93,8 +93,9 @@ extension MigrateSourcesView {
         manga = await CoreDataManager.shared.container.performBackgroundTask { context in
             let objects = CoreDataManager.shared.getLibraryManga(context: context)
             var manga: [String: [AidokuRunner.Manga]] = [:]
+            let rules = HiddenLibrary.load()
             for object in objects {
-                guard let mangaObject = object.manga else { continue }
+                guard let mangaObject = object.manga, !rules.contains(mangaObject.identifier) else { continue }
                 var mangaArray = manga[mangaObject.sourceId] ?? []
                 mangaArray.append(mangaObject.toNewManga())
                 manga[mangaObject.sourceId] = mangaArray
