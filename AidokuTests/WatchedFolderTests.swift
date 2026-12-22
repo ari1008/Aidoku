@@ -13,6 +13,7 @@ struct WatchedFolderTests {
         let name = try #require(VolumeName(path: ["Lanfeust de Troy Tome 3.cbr"]))
         #expect(name.series == "Lanfeust de Troy")
         #expect(name.volume == 3)
+        #expect(!name.dated)
     }
 
     @Test(arguments: ["Le Monde 2026-12-22.pdf", "Le Monde - 22.12.2026.pdf", "Le Monde_20261222.pdf"])
@@ -21,6 +22,7 @@ struct WatchedFolderTests {
         #expect(name.series == "Le Monde")
         #expect(name.chapter == 261_222)
         #expect(name.volume == nil)
+        #expect(name.dated)
     }
 
     @Test func plainTitle() throws {

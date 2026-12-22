@@ -169,6 +169,6 @@ private struct ArticleView: View {
         .sheet(isPresented: $notes) {
             NavigationView { Notebook(reference: article.id, title: article.item.title) }.navigationViewStyle(.stack)
         }
-        .onAppear { store.library.update(article.id) { $0.read = true } }
+        .onAppear { store.library.open(article.id) }
     }
 }

@@ -61,4 +61,22 @@ struct PressLibraryTests {
         #expect(Syndication.date("2026-12-22T14:52:37Z") == article.date)
         #expect(Syndication.date("Tue, 22 Dec 2026 14:52:37 GMT") == article.date)
     }
+
+    @Test func countsEachArticleOnce() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let date = Date(timeIntervalSince1970: 1_767_225_600)
+        let id = "https://example.org/a"
+        var library = PressLibrary()
+        library.merge([try item("a")], into: UUID())
+        library.open(id, now: date, calendar: calendar)
+        library.update(id) { $0.read = false }
+        library.open(id, now: date, calendar: calendar)
+        #expect(library.openedByYear == [2026: 1])
+        #expect(library.articles.first?.read == true)
+        let copy = try JSONDecoder().decode(PressLibrary.self, from: JSONEncoder().encode(library))
+        #expect(copy.openedByYear == [2026: 1])
+        let old = Data(#"{"feeds": [], "searches": [], "articles": []}"#.utf8)
+        #expect(try JSONDecoder().decode(PressLibrary.self, from: old).openedByYear == nil)
+    }
 }

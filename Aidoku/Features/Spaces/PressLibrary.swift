@@ -14,6 +14,8 @@ struct PressArticle: Codable, Identifiable {
     var read = false
     /// Text extracted from the public web page, when the person asked for it.
     var page: String?
+    /// Set the first time the article is opened, so that it counts once.
+    var opened: Date?
 
     var id: String { item.id }
     var date: Date { item.date ?? received }
@@ -27,6 +29,8 @@ struct PressLibrary: Codable {
     var feeds: [PressFeed] = []
     var searches: [String] = []
     private(set) var articles: [PressArticle] = []
+    /// Articles opened by year, kept when old articles are dropped. Optional to read files saved without it.
+    private(set) var openedByYear: [Int: Int]?
 
     mutating func merge(_ items: [FeedItem], into feed: UUID, now: Date = Date()) {
         var known: [String: Int] = [:]
@@ -52,6 +56,13 @@ struct PressLibrary: Codable {
     mutating func update(_ id: String, _ change: (inout PressArticle) -> Void) {
         guard let index = articles.firstIndex(where: { $0.id == id }) else { return }
         change(&articles[index])
+    }
+
+    mutating func open(_ id: String, now: Date = Date(), calendar: Calendar = .current) {
+        update(id) { $0.read = true }
+        guard let index = articles.firstIndex(where: { $0.id == id }), articles[index].opened == nil else { return }
+        articles[index].opened = now
+        openedByYear = (openedByYear ?? [:]).merging([calendar.component(.year, from: now): 1], uniquingKeysWith: +)
     }
 
     /// Articles containing every word of the query, ignoring case and accents.
