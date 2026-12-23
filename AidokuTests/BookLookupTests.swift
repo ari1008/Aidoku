@@ -17,6 +17,14 @@ struct BookLookupTests {
         #expect(BookLookup.cleanTitle("One Piece, tome 1 : Romance Dawn") == "One Piece")
         #expect(BookLookup.cleanTitle("Kaiju No. 8, Vol. 12") == "Kaiju No. 8")
         #expect(BookLookup.cleanTitle("Naruto 01") == "Naruto")
+        #expect(BookLookup.cleanTitle("17-21") == "17-21")
+    }
+
+    @Test func unusableAnswerIsNotAnAbsence() {
+        let empty = "<r xmlns:srw=\"s\"><srw:numberOfRecords>0</srw:numberOfRecords><srw:records/></r>"
+        #expect(!BookLookup.edition(bnf: Data(empty.utf8)).isIncomplete)
+        #expect(BookLookup.edition(bnf: Data("<html>Maintenance</html>".utf8)).isIncomplete)
+        #expect(BookLookup.edition(bnf: Data()).isIncomplete)
     }
 
     @Test func prefersSeriesToVolume() {

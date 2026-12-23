@@ -107,6 +107,9 @@ extension BookScanner {
         if BookLookup.isValidISBN(code) {
             book = await BookLookup.edition(isbn: code)
             if book.isIncomplete { status = .unreachable }
+            if book.titles.isEmpty, let saved = PaperLibraryView.find(code) {
+                book = await BookLookup.completed(.init(titles: [saved.series], number: saved.number))
+            }
         } else if let token = MetronToken.load(), !token.isEmpty {
             do {
                 book = try await CatalogueSearch.comic(code, token: token) ?? book

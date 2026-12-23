@@ -70,6 +70,10 @@ enum BookLookup {
 
     /// Removes volume information from a book title ("One Piece, Vol. 1" -> "One Piece").
     static func cleanTitle(_ title: String) -> String {
+        // the end of a range is not a volume number ("17-21")
+        guard title.range(of: #"\d\s*[–-]\s*\d+\s*$"#, options: .regularExpression) == nil else {
+            return title.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         // only the first match is removed, so that numbers in the series title are kept ("Kaiju No. 8, Vol. 1")
         let patterns = [
             #"[\s,.:;–-]+(?:vol(?:ume)?|tome|t|book|band)[\s.]*\d+\b.*$"#, // , Vol. 1: Romance Dawn
@@ -136,7 +140,14 @@ extension BookLookup {
             "maximumRecords": "1"
         ])
         guard case .data(let data) = answer else { return Edition(isIncomplete: true) }
-        return UnimarcTitleParser().edition(from: data) ?? Edition()
+        return edition(bnf: data)
+    }
+
+    /// Only an answer that counts no record says that the book is not there.
+    static func edition(bnf data: Data) -> Edition {
+        if let book = UnimarcTitleParser().edition(from: data) { return book }
+        let isAbsent = String(data: data, encoding: .utf8)?.contains("numberOfRecords>0<") ?? false
+        return Edition(isIncomplete: !isAbsent)
     }
 
     private static func googleBooksTitle(isbn: String) async -> String? {
