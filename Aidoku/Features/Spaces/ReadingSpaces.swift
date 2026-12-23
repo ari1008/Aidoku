@@ -47,6 +47,12 @@ struct ReadingSpaces: View {
 }
 
 extension LibraryViewController {
+    func scanAction() -> UIAction {
+        UIAction(title: NSLocalizedString("SCAN_BOOKS"), image: UIImage(systemName: "barcode.viewfinder")) { [weak self] _ in
+            self?.showBookScans { (self?.tabBarController as? TabBarController)?.search(for: $0) }
+        }
+    }
+
     func spacesAction() -> UIAction {
         UIAction(title: NSLocalizedString("SPACE_HOME"), image: UIImage(systemName: "square.grid.2x2")) { [weak self] _ in
             let spaces = ReadingSpaces { item, chapter in

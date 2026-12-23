@@ -1247,7 +1247,7 @@ extension LibraryViewController {
 
         moreBarButton.menu = UIMenu(
             children: [
-                spacesAction(),
+                scanAction(), spacesAction(),
                 typeMenu(),
                 UIMenu(options: .displayInline, children: [selectAction]),
                 UIMenu(options: .displayInline, children: layoutActions),

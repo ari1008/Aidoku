@@ -379,60 +379,11 @@ class SearchViewController: UIViewController {
 // MARK: Barcode Scanning
 extension SearchViewController {
     private func showBarcodeScanner() {
-        let scanner = BarcodeScannerViewController { [weak self] isbn in
-            self?.search(isbn: isbn)
-        }
-        let scannerNavigationController = UINavigationController(rootViewController: scanner)
-        scannerNavigationController.modalPresentationStyle = .fullScreen
-        present(scannerNavigationController, animated: true)
+        showBookScans { [weak self] in self?.search(for: $0) }
     }
 
     private func showPaper(_ volume: PaperVolume? = nil) {
         present(UIHostingController(rootView: PaperLibraryView(volume: volume)), animated: true)
-    }
-
-    private func search(isbn: String) {
-        if let existing = PaperLibraryView.find(isbn), existing.digital.map(HiddenLibrary.onScreen().contains) != true {
-            let alert = UIAlertController(title: NSLocalizedString("PAPER_DUPLICATE"), message: existing.series, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: NSLocalizedString("PAPER_LIBRARY"), style: .default) { [weak self] _ in
-                self?.showPaper(existing)
-            })
-            alert.addAction(UIAlertAction(title: NSLocalizedString("SEARCH"), style: .default) { [weak self] _ in
-                self?.search(for: existing.series)
-            })
-            alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
-            present(alert, animated: true)
-            return
-        }
-        let appDelegate = UIApplication.shared.appDelegate
-        appDelegate?.showLoadingIndicator {
-            Task { @MainActor in
-                let book = await BookLookup.edition(isbn: isbn)
-                await appDelegate?.hideLoadingIndicator()
-                self.showTitles(book, isbn: isbn)
-            }
-        }
-    }
-
-    private func showTitles(_ book: BookLookup.Edition, isbn: String) {
-        let titles = book.titles
-        let alert = UIAlertController(
-            title: NSLocalizedString(titles.isEmpty ? "BOOK_NOT_FOUND" : "CHOOSE_TITLE"),
-            message: titles.isEmpty
-                ? String(format: NSLocalizedString("BOOK_NOT_FOUND_TEXT_%@"), isbn)
-                : NSLocalizedString("CHOOSE_TITLE_TEXT"),
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: NSLocalizedString("PAPER_OWN"), style: .default) { [weak self] _ in
-            self?.showPaper(PaperVolume(isbn: isbn, series: titles.first ?? "", number: book.number ?? 1))
-        })
-        for title in titles {
-            alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
-                self?.search(for: title)
-            })
-        }
-        alert.addAction(UIAlertAction(title: NSLocalizedString("CANCEL"), style: .cancel))
-        present(alert, animated: true)
     }
 }
 

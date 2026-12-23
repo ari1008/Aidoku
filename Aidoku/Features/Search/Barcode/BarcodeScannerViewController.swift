@@ -14,9 +14,7 @@ final class BarcodeScannerViewController: UIViewController {
     private let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "Aidoku.BarcodeScanner")
     private lazy var previewLayer = AVCaptureVideoPreviewLayer(session: session)
-    private let batch: Bool
     private var seen = Set<String>()
-    private var hasScanned = false
 
     private let messageLabel = {
         let label = UILabel()
@@ -29,9 +27,8 @@ final class BarcodeScannerViewController: UIViewController {
         return label
     }()
 
-    /// - Parameter onScan: Called once with a valid ISBN, after the scanner has been dismissed.
-    init(batch: Bool = false, onScan: @escaping (String) -> Void) {
-        self.batch = batch
+    /// - Parameter onScan: Called for each new book, while the camera stays open for the next one.
+    init(onScan: @escaping (String) -> Void) {
         self.onScan = onScan
         super.init(nibName: nil, bundle: nil)
     }
@@ -45,7 +42,7 @@ final class BarcodeScannerViewController: UIViewController {
         title = NSLocalizedString("SCAN_BARCODE")
         view.backgroundColor = .black
         navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel,
+            systemItem: .done,
             primaryAction: UIAction { [weak self] _ in
                 self?.dismiss(animated: true)
             }
@@ -57,7 +54,7 @@ final class BarcodeScannerViewController: UIViewController {
         NSLayoutConstraint.activate([
             messageLabel.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
             messageLabel.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-            messageLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -32)
+            messageLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16)
         ])
 
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
@@ -127,24 +124,16 @@ extension BarcodeScannerViewController: AVCaptureMetadataOutputObjectsDelegate {
         didOutput metadataObjects: [AVMetadataObject],
         from connection: AVCaptureConnection
     ) {
-        // japanese books have a second barcode for the price, which isn't a valid isbn
         let codes = metadataObjects
             .compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
-        if batch {
-            for code in codes where BookLookup.isValidISBN(code) || CatalogueSearch.upc(code) != nil {
-                guard seen.insert(code).inserted else { continue }
-                onScan(code)
-                messageLabel.text = "\(seen.count) · \(code)"
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-            }
-            return
+        let books = codes.filter(BookScanList.accepts)
+        for code in books where seen.insert(code).inserted {
+            onScan(code)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        let isbn = codes.first(where: BookLookup.isValidISBN)
-        guard !hasScanned, let isbn else { return }
-        hasScanned = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        dismiss(animated: true) { [onScan] in
-            onScan(isbn)
+        // japanese books have a second barcode for the price, next to that of the book
+        if !codes.isEmpty {
+            messageLabel.text = NSLocalizedString(books.isEmpty ? "SCAN_NOT_A_BOOK" : "SCAN_BARCODE_TEXT")
         }
     }
 }

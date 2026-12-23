@@ -18,7 +18,7 @@ private struct PaperDocument: FileDocument {
 }
 
 struct PaperLibraryView: View {
-    @AppStorage("Library.paper.v1") private var data = Data()
+    @AppStorage(PaperCollection.key) private var data = Data()
     @State private var draft: PaperVolume?
     @State private var importing = false
     @State private var exporting = false
@@ -30,7 +30,7 @@ struct PaperLibraryView: View {
     }
 
     static func find(_ isbn: String) -> PaperVolume? {
-        guard let data = UserDefaults.standard.data(forKey: "Library.paper.v1") else { return nil }
+        guard let data = UserDefaults.standard.data(forKey: PaperCollection.key) else { return nil }
         return try? JSONDecoder().decode(PaperCollection.self, from: data).volumes.first { $0.isbn == isbn }
     }
 

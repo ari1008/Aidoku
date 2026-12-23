@@ -21,27 +21,19 @@ actor SourceSearch {
     }
 
     func fetch(_ source: AidokuRunner.Source) async -> AidokuRunner.MangaPageResult? {
-        await withTaskGroup(of: AidokuRunner.MangaPageResult?.self) { group in
-            group.addTask { [query] in
-                do {
+        await withDeadline(seconds: 15) { [query] in
+            do {
+                try Task.checkCancellation()
+                var page = try await source.getSearchMangaList(query: query, page: 1, filters: [])
+                if page.entries.isEmpty, !Task.isCancelled, let title = await self.equivalentTitle() {
                     try Task.checkCancellation()
-                    var page = try await source.getSearchMangaList(query: query, page: 1, filters: [])
-                    if page.entries.isEmpty, !Task.isCancelled, let title = await self.equivalentTitle() {
-                        try Task.checkCancellation()
-                        page = try await source.getSearchMangaList(query: title, page: 1, filters: [])
-                    }
-                    page.entries.sort { TitleMatch.score($0.title, query: query) > TitleMatch.score($1.title, query: query) }
-                    return page
-                } catch {
-                    return nil
+                    page = try await source.getSearchMangaList(query: title, page: 1, filters: [])
                 }
-            }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                page.entries.sort { TitleMatch.score($0.title, query: query) > TitleMatch.score($1.title, query: query) }
+                return page
+            } catch {
                 return nil
             }
-            defer { group.cancelAll() }
-            return await group.next() ?? nil
         }
     }
 }

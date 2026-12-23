@@ -25,17 +25,20 @@ enum CatalogueSearch {
         return try CatalogueRecords().read(data)
     }
 
-    static func comics(_ code: String, token: String) async throws -> [String] {
+    static func comic(_ code: String, token: String) async throws -> BookLookup.Edition? {
         struct Response: Decodable {
             struct Issue: Decodable {
                 struct Series: Decodable { let name: String }
                 let series: Series
+                let number: String?
             }
             let results: [Issue]
         }
         guard let upc = upc(code) else { throw URLError(.badURL) }
         let data = try await MetronClient.shared.request(path: "issue/?upc_starts_with=" + upc, token: token)
-        return try JSONDecoder().decode(Response.self, from: data).results.map(\.series.name)
+        return try JSONDecoder().decode(Response.self, from: data).results.first.map {
+            .init(titles: [$0.series.name], number: $0.number.flatMap(Int.init))
+        }
     }
 }
 
@@ -72,25 +75,13 @@ final class CatalogueRecords: NSObject, XMLParserDelegate {
     }
 }
 
-private struct StackCamera: UIViewControllerRepresentable {
-    let append: (String) -> Void
-    func makeUIViewController(context: Context) -> UINavigationController {
-        UINavigationController(rootViewController: BarcodeScannerViewController(batch: true, onScan: append))
-    }
-    func updateUIViewController(_ controller: UINavigationController, context: Context) {}
-}
-
 struct CatalogueView: View {
     let search: (String) -> Void
     @State private var query = ""
     @State private var publisher = false
-    @State private var camera = false
-    @State private var codes: [String] = []
-    @State private var token = MetronToken.load() ?? ""
     @State private var results: [String] = []
     @State private var busy = false
     @State private var message = ""
-    @State private var volume: PaperVolume?
 
     var body: some View {
         List {
@@ -108,25 +99,7 @@ struct CatalogueView: View {
                 }
             }
             Section("SPACE_STACK") {
-                Button("SCAN_BARCODE") { camera = true }
-                if codes.contains(where: { CatalogueSearch.upc($0) != nil }) {
-                    SecureField("METRON_TOKEN", text: $token).textInputAutocapitalization(.never).disableAutocorrection(true)
-                }
-                ForEach(codes, id: \.self) { code in
-                    Button(code) {
-                        if BookLookup.isValidISBN(code) {
-                            lookup {
-                                let book = await BookLookup.edition(isbn: code)
-                                volume = PaperLibraryView.find(code) ?? PaperVolume(
-                                    isbn: code, series: book.titles.first ?? "", number: book.number ?? 1
-                                )
-                                return book.titles
-                            }
-                        } else {
-                            lookup { try await CatalogueSearch.comics(code, token: token) }
-                        }
-                    }.disabled(busy || (!BookLookup.isValidISBN(code) && token.isEmpty))
-                }.onDelete { codes.remove(atOffsets: $0) }
+                NavigationLink("SCANS") { BookScansView(search: search) }
             }
             if busy { ProgressView() }
             if !message.isEmpty { Text(message) }
@@ -135,12 +108,6 @@ struct CatalogueView: View {
             }
         }
         .navigationTitle("SPACE_DISCOVER")
-        .fullScreenCover(isPresented: $camera) {
-            StackCamera { code in
-                if !codes.contains(code) { codes.append(code) }
-            }.ignoresSafeArea()
-        }
-        .sheet(item: $volume) { PaperLibraryView(volume: $0) }
     }
 
     private func lookup(_ action: @escaping @MainActor () async throws -> [String]) {
